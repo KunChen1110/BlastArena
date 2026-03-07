@@ -1,0 +1,3 @@
+/Users/kun/Desktop/CPP/Coursework Materials-20260222/CPPCoursework-v107/build/CMakeFiles/SDL2_App.dir
+/Users/kun/Desktop/CPP/Coursework Materials-20260222/CPPCoursework-v107/build/CMakeFiles/edit_cache.dir
+/Users/kun/Desktop/CPP/Coursework Materials-20260222/CPPCoursework-v107/build/CMakeFiles/rebuild_cache.dir
