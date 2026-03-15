@@ -36,13 +36,17 @@ Scykc5Engine::Scykc5Engine()
 
 void Scykc5Engine::virtSetupBackgroundBuffer()
 {
-    fillBackground(0x101018);
+    fillBackground(0x800000);
 
     //draw HUD bar
-    drawBackgroundRectangle(0, 0, getWindowWidth() - 1, UI_H - 1, 0x101018);
+    drawBackgroundRectangle(0, 0, getWindowWidth() - 1, UI_H+ROOM_MARGIN, 0x000000);
+    
+    drawBackgroundTriangle(30,20,55,70,80,20,0xFF0000);
+    drawBackgroundTriangle(100,20,125,70,150,20,0xFF0000);
+    drawBackgroundTriangle(170,20,195,70,220,20,0xFF0000);
 
     //draw room
-    drawBackgroundRectangle(ROOM_LEFT, ROOM_TOP, ROOM_RIGHT, ROOM_BOTTOM, 0x151526);
+    drawBackgroundRectangle(ROOM_LEFT, ROOM_TOP, ROOM_RIGHT, ROOM_BOTTOM, 0x000000);
 
     //room wall
     drawBackgroundLine(ROOM_LEFT, ROOM_TOP, ROOM_RIGHT, ROOM_TOP, 0xFFFFFF);
@@ -50,6 +54,14 @@ void Scykc5Engine::virtSetupBackgroundBuffer()
     drawBackgroundLine(ROOM_LEFT, ROOM_TOP, ROOM_LEFT, ROOM_BOTTOM, 0xFFFFFF);
     drawBackgroundLine(ROOM_RIGHT, ROOM_TOP, ROOM_RIGHT, ROOM_BOTTOM, 0xFFFFFF);
 
+    SimpleImage image = ImageManager::loadImage("resources/Board2.png", true);
+    image.renderImage(
+        getBackgroundSurface(),
+        0, 0,
+        500, 10,   
+        image.getWidth()*20,
+        image.getHeight()*10
+    );
 
     m_oTiles.setTopLeftPositionOnScreen(ROOM_LEFT, ROOM_TOP);
 
@@ -78,6 +90,10 @@ void Scykc5Engine::virtDrawStringsOnTop()
     int time= (getModifiedTime() - m_iStartTime) /1000;
 	snprintf(buf, sizeof(buf), "Time: %d", time);
     drawForegroundString(250, 20, buf, 0xFFFFFF, NULL);
+
+    char buf1[128];
+    snprintf(buf1, sizeof(buf1), "Time: %dms", getModifiedTime() - m_iStartTime);
+    drawForegroundString(800, 425, buf1, 0x000000, NULL);
 }
 
 void Scykc5Engine::virtDrawStringsUnderneath()

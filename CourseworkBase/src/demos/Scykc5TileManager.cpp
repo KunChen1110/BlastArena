@@ -42,7 +42,7 @@ void Scykc5TileManager::virtDrawTileAt(
                 colour = 0xA0522D;
                 break;
             case visited:
-                colour = 0xDCDCDC;
+                colour = 0x808080;
         }
 
         pEngine->drawBackgroundRectangle(

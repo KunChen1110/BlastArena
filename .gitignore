@@ -1,6 +1,10 @@
 # Build folders
 build/
 CMakeFiles/
+cmake/
+SDL/
+Linux_Simplistic_Makefile/
+Mac_simplistic_makefile/
 
 # CMake generated files
 CMakeCache.txt
