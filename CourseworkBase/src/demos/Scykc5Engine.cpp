@@ -105,6 +105,34 @@ void Scykc5Engine::transitionToPaused()
 
 void Scykc5Engine::transitionToResume()
 {
-    // Phase 1: resume by starting a fresh PlayingState (Phase 9 will restore properly)
     setState(std::unique_ptr<GameState>(new PlayingState()));
+}
+
+// Call state::update every game tick so power-up collection, bomb cleanup, etc. run
+void Scykc5Engine::virtMainLoopDoBeforeUpdate()
+{
+    if (m_pCurrentState)
+        m_pCurrentState->update(this, getModifiedTime());
+}
+
+// Scrolling background: when m_bScrollBackground is true the menu background
+// wraps horizontally using a pixel offset incremented by MenuState::update().
+void Scykc5Engine::copyAllBackgroundBuffer()
+{
+    if (!m_bScrollBackground)
+    {
+        BaseEngine::copyAllBackgroundBuffer();
+        return;
+    }
+    int w   = getWindowWidth();
+    int h   = getWindowHeight();
+    int off = m_iScrollOffset % w;
+    if (off < 0) off += w;
+    // Right part of background → left part of foreground
+    getForegroundSurface()->copyRectangleFrom(
+        getBackgroundSurface(), off, 0, w - off, h, 0, 0);
+    // Left part of background → right part of foreground (wrap)
+    if (off > 0)
+        getForegroundSurface()->copyRectangleFrom(
+            getBackgroundSurface(), 0, 0, off, h, w - off, 0);
 }

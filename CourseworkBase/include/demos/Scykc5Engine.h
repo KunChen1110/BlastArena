@@ -31,6 +31,10 @@ public:
     void addScore(int n) { m_iScore += n; }
     void setScore(int n) { m_iScore = n; }
 
+    // Scrolling background control (used by MenuState)
+    void setScrollBackground(bool b) { m_bScrollBackground = b; }
+    void setScrollOffset(int off)    { m_iScrollOffset = off; }
+
     // Access the playing state's game logic (used by forwarding methods)
     PlayingState* getPlayingState() { return m_pPlayingState; }
 
@@ -38,6 +42,8 @@ public:
     void virtSetupBackgroundBuffer() override;
     void virtDrawStringsOnTop() override;
     void virtDrawStringsUnderneath() override;
+    void copyAllBackgroundBuffer() override;
+    void virtMainLoopDoBeforeUpdate() override;
 
 private:
     void virtMouseDown(int iButton, int iScreenX, int iScreenY) override;
@@ -49,4 +55,6 @@ private:
     PlayingState* m_pPlayingState = nullptr;  // raw non-owning pointer for forwarding
 
     int m_iScore = 0;
+    bool m_bScrollBackground = false;
+    int  m_iScrollOffset = 0;
 };
