@@ -7,6 +7,7 @@
 #include <map>
 #include <algorithm>
 #include <cstring>
+#include <cmath>
 
 Enemy::Enemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
              int startTileX, int startTileY, int moveIntervalMs)
@@ -23,6 +24,11 @@ Enemy::Enemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
     , m_moveIntervalMs(moveIntervalMs)
     , m_bAlive(true)
 {
+    // Initialize pixel draw position to starting tile
+    m_fDrawX   = (float)tiles->getScreenXForTileX(startTileX);
+    m_fDrawY   = (float)tiles->getScreenYForTileY(startTileY);
+    m_fTargetX = m_fDrawX;
+    m_fTargetY = m_fDrawY;
     changeTileToScreen();
 }
 
@@ -64,8 +70,37 @@ void Enemy::virtDraw()
 
 void Enemy::changeTileToScreen()
 {
-    m_iCurrentScreenX = m_pTiles->getScreenXForTileX(m_tileX);
-    m_iCurrentScreenY = m_pTiles->getScreenYForTileY(m_tileY);
+    // Update pixel target; lerp will advance draw position smoothly
+    m_fTargetX = (float)m_pTiles->getScreenXForTileX(m_tileX);
+    m_fTargetY = (float)m_pTiles->getScreenYForTileY(m_tileY);
+    m_iCurrentScreenX = (int)m_fDrawX;
+    m_iCurrentScreenY = (int)m_fDrawY;
+}
+
+void Enemy::updatePixelLerp(int iCurrentTime)
+{
+    int dt = iCurrentTime - m_iLastPixelTime;
+    if (dt <= 0 || dt > 200) { m_iLastPixelTime = iCurrentTime; return; }
+    m_iLastPixelTime = iCurrentTime;
+
+    float dx   = m_fTargetX - m_fDrawX;
+    float dy   = m_fTargetY - m_fDrawY;
+    float dist = std::sqrt(dx * dx + dy * dy);
+    float step = ENEMY_PIXEL_SPEED * (float)dt;
+
+    if (dist <= step || dist < 0.5f)
+    {
+        m_fDrawX = m_fTargetX;
+        m_fDrawY = m_fTargetY;
+    }
+    else
+    {
+        m_fDrawX += dx / dist * step;
+        m_fDrawY += dy / dist * step;
+    }
+
+    m_iCurrentScreenX = (int)m_fDrawX;
+    m_iCurrentScreenY = (int)m_fDrawY;
 }
 
 void Enemy::moveToTile(int tx, int ty, int iCurrentTime)

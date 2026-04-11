@@ -19,6 +19,10 @@ public:
     int  getTileY() const { return m_tileY; }
     Type getType()  const { return m_type; }
 
+    // Pixel centre for bounding-box overlap collision
+    int getPixelCentreX() const { return m_iCurrentScreenX + m_iDrawWidth  / 2; }
+    int getPixelCentreY() const { return m_iCurrentScreenY + m_iDrawHeight / 2; }
+
 private:
     void changeTileToScreen();
 

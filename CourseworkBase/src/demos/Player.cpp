@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Scykc5Engine.h"
 #include "Scykc5TileManager.h"
+#include <cmath>
 
 // Walk animation: 4 frames at 150ms each
 static const unsigned int PLAYER_COLORS[4] = { 0x1A6B3A, 0x2E8B57, 0x3EAB6A, 0x2E8B57 };
@@ -25,6 +26,15 @@ Player::Player(Scykc5Engine* pEngine, Scykc5TileManager* pTiles)
         "resources/player_walk3.png"
     };
     m_walkAnim.loadFrames(paths);
+
+    // Initialize pixel draw position to tile position
+    float startX = (float)m_pTiles->getScreenXForTileX(m_tileX);
+    float startY = (float)m_pTiles->getScreenYForTileY(m_tileY);
+    m_fDrawX   = startX;
+    m_fDrawY   = startY;
+    m_fTargetX = startX;
+    m_fTargetY = startY;
+    m_iLastPixelTime = 0;
 
     changeTileToScreen();
     setVisible(true);
@@ -54,11 +64,47 @@ void Player::virtDraw()
     }
 }
 
-//change tile coordinates to pixel coordinates
+// Sets the pixel target when the logical tile position changes.
+// Does NOT snap the draw position — that lerps smoothly each frame.
 void Player::changeTileToScreen()
 {
-    m_iCurrentScreenX = m_pTiles->getScreenXForTileX(m_tileX);
-    m_iCurrentScreenY = m_pTiles->getScreenYForTileY(m_tileY);
+    m_fTargetX = (float)m_pTiles->getScreenXForTileX(m_tileX);
+    m_fTargetY = (float)m_pTiles->getScreenYForTileY(m_tileY);
+    m_bMoving  = true;
+    // Screen coords are updated continuously by updatePixelLerp()
+    m_iCurrentScreenX = (int)m_fDrawX;
+    m_iCurrentScreenY = (int)m_fDrawY;
+}
+
+// Interpolate draw position toward target at PIXEL_SPEED px/ms.
+void Player::updatePixelLerp(int iCurrentTime)
+{
+    if (!m_bMoving) return;
+
+    int dt = iCurrentTime - m_iLastPixelTime;
+    if (dt <= 0) return;
+    m_iLastPixelTime = iCurrentTime;
+
+    float dx = m_fTargetX - m_fDrawX;
+    float dy = m_fTargetY - m_fDrawY;
+    float dist = std::sqrt(dx * dx + dy * dy);
+
+    float step = PIXEL_SPEED * (float)dt;
+    if (dist <= step || dist < 0.5f)
+    {
+        // Snap to target
+        m_fDrawX  = m_fTargetX;
+        m_fDrawY  = m_fTargetY;
+        m_bMoving = false;
+    }
+    else
+    {
+        m_fDrawX += dx / dist * step;
+        m_fDrawY += dy / dist * step;
+    }
+
+    m_iCurrentScreenX = (int)m_fDrawX;
+    m_iCurrentScreenY = (int)m_fDrawY;
 }
 
 void Player::resetToStart()
@@ -67,7 +113,14 @@ void Player::resetToStart()
     m_tileY = m_startTileY;
     m_lastTileX = m_tileX;
     m_lastTileY = m_tileY;
-    changeTileToScreen();  
+    // Snap draw position immediately on reset (no lerp)
+    m_fDrawX  = (float)m_pTiles->getScreenXForTileX(m_tileX);
+    m_fDrawY  = (float)m_pTiles->getScreenYForTileY(m_tileY);
+    m_fTargetX = m_fDrawX;
+    m_fTargetY = m_fDrawY;
+    m_bMoving  = false;
+    m_iCurrentScreenX = (int)m_fDrawX;
+    m_iCurrentScreenY = (int)m_fDrawY;
     redrawDisplay();
 }
 
@@ -78,14 +131,21 @@ void Player::setMousePosition(int iScreenX, int iScreenY )
     int targetTileX = m_pTiles->getMapXForScreenX(iScreenX);
     int targetTileY = m_pTiles->getMapYForScreenY(iScreenY);
 
-    //player's position can only set to empty and visited tiles
-    if (m_pTiles->getMapValue(targetTileX, targetTileY) == 0 || m_pTiles->getMapValue(targetTileX, targetTileY) == 3)
-    {   
+    int val = m_pTiles->getMapValue(targetTileX, targetTileY);
+    if (val == 0 || val == 3)
+    {
         m_tileX = targetTileX;
         m_tileY = targetTileY;
         m_lastTileX = m_tileX;
         m_lastTileY = m_tileY;
-        changeTileToScreen();  
+        // Teleport snaps draw position immediately (mouse click, not key movement)
+        m_fDrawX  = (float)m_pTiles->getScreenXForTileX(m_tileX);
+        m_fDrawY  = (float)m_pTiles->getScreenYForTileY(m_tileY);
+        m_fTargetX = m_fDrawX;
+        m_fTargetY = m_fDrawY;
+        m_bMoving  = false;
+        m_iCurrentScreenX = (int)m_fDrawX;
+        m_iCurrentScreenY = (int)m_fDrawY;
         m_pEngine->checkPlayerCartCollision();
         redrawDisplay();
     }
@@ -104,6 +164,9 @@ void Player::addSpeed()
 
 void Player::virtDoUpdate(int iCurrentTime)
 {
+    // Always advance pixel interpolation regardless of input throttle
+    updatePixelLerp(iCurrentTime);
+
     //can not move too fast
     if (iCurrentTime < m_lastMoveTime + m_moveIntervalMs) return;
 

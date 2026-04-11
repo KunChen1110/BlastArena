@@ -15,6 +15,7 @@ ChaserEnemy::ChaserEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player*
 void ChaserEnemy::virtDoUpdate(int iCurrentTime)
 {
     if (!isVisible() || !m_bAlive) return;
+    updatePixelLerp(iCurrentTime);
     if (iCurrentTime < m_lastMoveTime + m_moveIntervalMs) return;
 
     int playerTileX = m_pPlayer->getTileX();

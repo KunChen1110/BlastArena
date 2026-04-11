@@ -18,6 +18,7 @@ PredictorEnemy::PredictorEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, P
 void PredictorEnemy::virtDoUpdate(int iCurrentTime)
 {
     if (!isVisible() || !m_bAlive) return;
+    updatePixelLerp(iCurrentTime);
     if (iCurrentTime < m_lastMoveTime + m_moveIntervalMs) return;
 
     int pX = m_pPlayer->getTileX();

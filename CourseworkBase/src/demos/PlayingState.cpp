@@ -11,6 +11,7 @@
 #include "SaveManager.h"
 #include <algorithm>
 #include <cstdlib>
+#include <cmath>
 
 const char* PlayingState::LEVEL[20] =
 {
@@ -349,12 +350,17 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
 void PlayingState::checkPlayerEnemyCollision(Scykc5Engine* engine)
 {
     if (!m_pPlayer) return;
+    // Circle collision: use pixel centres rather than tile equality
+    // Threshold: 75% of tile size so enemies feel fair (overlap needed, not just same tile)
+    const float threshold = Scykc5TileManager::TILE_SIZE * 0.75f;
     for (int i = 0; i < (int)m_pEnemies.size(); i++)
     {
         Enemy* e = m_pEnemies[i];
         if (!e || !e->isAlive()) continue;
-        if (e->getTileX() == m_pPlayer->getTileX() &&
-            e->getTileY() == m_pPlayer->getTileY())
+        int dx = e->getPixelCentreX() - m_pPlayer->getPixelCentreX();
+        int dy = e->getPixelCentreY() - m_pPlayer->getPixelCentreY();
+        float dist = std::sqrt((float)(dx*dx + dy*dy));
+        if (dist < threshold)
         {
             engine->transitionToLose();
             return;
@@ -411,12 +417,28 @@ void PlayingState::checkPowerUpCollection(Scykc5Engine* engine)
 {
     if (!m_pPlayer) return;
 
+    // Pixel-accurate bounding-box overlap: player rect vs power-up rect
+    // This is more precise than tile equality — collects as soon as sprites overlap
+    const int ts = Scykc5TileManager::TILE_SIZE;
+    int pLeft  = m_pPlayer->getPixelCentreX() - ts / 2;
+    int pRight  = pLeft + ts;
+    int pTop   = m_pPlayer->getPixelCentreY() - ts / 2;
+    int pBottom = pTop + ts;
+
     std::vector<PowerUp*> toCollect;
     for (int i = 0; i < (int)m_pPowerUps.size(); i++)
     {
         PowerUp* pu = m_pPowerUps[i];
-        if (pu && pu->getTileX() == m_pPlayer->getTileX()
-               && pu->getTileY() == m_pPlayer->getTileY())
+        if (!pu) continue;
+        int puLeft   = pu->getPixelCentreX() - ts / 2;
+        int puRight  = puLeft + ts;
+        int puTop    = pu->getPixelCentreY() - ts / 2;
+        int puBottom = puTop + ts;
+
+        // AABB overlap test
+        bool overlapX = pLeft < puRight  && pRight  > puLeft;
+        bool overlapY = pTop  < puBottom && pBottom > puTop;
+        if (overlapX && overlapY)
             toCollect.push_back(pu);
     }
     for (int i = 0; i < (int)toCollect.size(); i++)

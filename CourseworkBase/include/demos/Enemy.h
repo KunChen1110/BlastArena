@@ -3,6 +3,7 @@
 #include "AnimationStrip.h"
 #include <vector>
 #include <utility>
+#include <cmath>
 
 class Scykc5Engine;
 class Scykc5TileManager;
@@ -30,6 +31,10 @@ public:
     bool isAlive() const { return m_bAlive; }
     void die();  // marks dead, makes invisible
 
+    // Pixel-position centre for circle collision
+    int getPixelCentreX() const { return (int)(m_fDrawX + m_iDrawWidth  / 2.0f); }
+    int getPixelCentreY() const { return (int)(m_fDrawY + m_iDrawHeight / 2.0f); }
+
     // BFS shared by ChaserEnemy and PredictorEnemy
     std::vector<std::pair<int,int>> computeBFSPath(
         int startX, int startY, int goalX, int goalY) const;
@@ -37,6 +42,15 @@ public:
 protected:
     void moveToTile(int tx, int ty, int iCurrentTime);
     void changeTileToScreen();
+
+    // Smooth pixel draw position (lerps toward tile screen pos)
+    void updatePixelLerp(int iCurrentTime);
+    float m_fDrawX = 0.0f;
+    float m_fDrawY = 0.0f;
+    float m_fTargetX = 0.0f;
+    float m_fTargetY = 0.0f;
+    int   m_iLastPixelTime = 0;
+    static constexpr float ENEMY_PIXEL_SPEED = 35.0f / 200.0f; // px/ms
 
     AnimationStrip<3> m_idleAnim;
 

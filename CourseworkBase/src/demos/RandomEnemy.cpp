@@ -14,6 +14,7 @@ RandomEnemy::RandomEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player*
 void RandomEnemy::virtDoUpdate(int iCurrentTime)
 {
     if (!isVisible() || !m_bAlive) return;
+    updatePixelLerp(iCurrentTime);
     if (iCurrentTime < m_lastMoveTime + m_moveIntervalMs) return;
 
     const int dx[4] = {1, -1, 0, 0};
