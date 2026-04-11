@@ -26,7 +26,7 @@ public:
     ) const override;
 
     //check whether the tile is walkable
-    bool isWalkable(int tileX, int tileY) const;
+    virtual bool isWalkable(int tileX, int tileY) const;
 
     //get the pos from tile
     int getScreenXForTileX(int tileX) const;

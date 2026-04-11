@@ -20,7 +20,7 @@ public:
     ) const override;
 
     // Override to also allow power-up tiles (4 and 5) as walkable
-    bool isWalkable(int tileX, int tileY) const;
+    bool isWalkable(int tileX, int tileY) const override;
 
     // Clear a power-up tile and draw a HUD flash indicator
     void collectPowerUp(int tileX, int tileY, BaseEngine* engine, DrawingSurface* bgSurface);

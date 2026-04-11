@@ -136,8 +136,6 @@ void Player::virtDoUpdate(int iCurrentTime)
         changeTileToScreen();
         m_walkAnim.update(iCurrentTime);
 
-        m_pEngine->drawBackgroundString(300,425,"Press SPACE to place bomb",0x0000FF,NULL);
-
         m_lastMoveTime = iCurrentTime;
         m_pEngine->checkPlayerCartCollision();
         redrawDisplay();

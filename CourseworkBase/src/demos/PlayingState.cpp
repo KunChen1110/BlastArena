@@ -109,9 +109,10 @@ void PlayingState::drawBackground(Scykc5Engine* engine)
     // Draw HUD bar
     engine->drawBackgroundRectangle(0, 0, engine->getWindowWidth() - 1, UI_H + ROOM_MARGIN, 0x000000);
 
-    engine->drawBackgroundTriangle(30, 20, 55, 70, 80, 20, 0xFF0000);
-    engine->drawBackgroundTriangle(100, 20, 125, 70, 150, 20, 0xFF0000);
-    engine->drawBackgroundTriangle(170, 20, 195, 70, 220, 20, 0xFF0000);
+    // Life indicators (decorative)
+    engine->drawBackgroundTriangle(30, 15, 55, 65, 80, 15, 0x8B0000);
+    engine->drawBackgroundTriangle(100, 15, 125, 65, 150, 15, 0x8B0000);
+    engine->drawBackgroundTriangle(170, 15, 195, 65, 220, 15, 0x8B0000);
 
     // Draw room
     engine->drawBackgroundRectangle(ROOM_LEFT, ROOM_TOP, ROOM_RIGHT, ROOM_BOTTOM, 0x000000);
@@ -138,23 +139,39 @@ void PlayingState::drawBackground(Scykc5Engine* engine)
 void PlayingState::drawHUD(Scykc5Engine* engine)
 {
     char buf[128];
-    int time = (engine->getModifiedTime() - m_iStartTime) / 1000;
-    snprintf(buf, sizeof(buf), "Time: %d", time);
-    engine->drawForegroundString(250, 20, buf, 0xFFFFFF, NULL);
 
-    char buf1[128];
-    snprintf(buf1, sizeof(buf1), "Time: %dms", engine->getModifiedTime() - m_iStartTime);
-    engine->drawForegroundString(800, 425, buf1, 0x000000, NULL);
+    // Timer
+    int secs = (engine->getModifiedTime() - m_iStartTime) / 1000;
+    snprintf(buf, sizeof(buf), "Time: %ds", secs);
+    engine->drawForegroundString(240, 25, buf, 0xFFFFFF, NULL);
+
+    // Score
+    snprintf(buf, sizeof(buf), "Score: %d", engine->getScore());
+    engine->drawForegroundString(400, 25, buf, 0xFFDD00, NULL);
+
+    // Bombs available
+    int bombsLeft = m_pPlayer ? m_pPlayer->getBombCount() - (int)m_pActiveBombs.size() : 0;
+    int bombsMax  = m_pPlayer ? m_pPlayer->getBombCount() : 1;
+    snprintf(buf, sizeof(buf), "Bombs: %d/%d", bombsLeft, bombsMax);
+    engine->drawForegroundString(570, 25, buf, 0xFF8800, NULL);
+
+    // Enemies remaining
+    int alive = 0;
+    for (int i = 0; i < (int)m_pEnemies.size(); i++)
+        if (m_pEnemies[i] && m_pEnemies[i]->isAlive()) alive++;
+    snprintf(buf, sizeof(buf), "Enemies: %d", alive);
+    engine->drawForegroundString(740, 25, buf, 0xFF4444, NULL);
+
+    // Controls hint
+    engine->drawForegroundString(30, 25, "ESC=Pause  S=Save", 0x888888, NULL);
 }
 
 void PlayingState::drawUnderneath(Scykc5Engine* engine)
 {
     engine->drawBackgroundString(
-        300,
-        425,
-        "Press SPACE to place bomb",
-        0x0000FF,
-        NULL
+        30, 445,
+        "SPACE=Bomb  Arrows=Move  Mouse=Teleport  S=Save  ESC=Pause",
+        0x555555, NULL
     );
 }
 
@@ -347,13 +364,14 @@ void PlayingState::checkPlayerEnemyCollision(Scykc5Engine* engine)
 
 void PlayingState::killEnemy(Scykc5Engine* engine, Enemy* e)
 {
+    engine->addScore(500);  // 500 points per enemy killed
     e->die();
     engine->removeDisplayableObject(e);
     engine->drawableObjectsChanged();
     m_pEnemies.erase(std::remove(m_pEnemies.begin(), m_pEnemies.end(), e), m_pEnemies.end());
     delete e;
 
-    // Check win condition: all enemies dead
+    // Win condition: all enemies dead
     if (m_pEnemies.empty())
         engine->transitionToWin(engine->getScore());
 }
