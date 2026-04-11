@@ -1,5 +1,6 @@
 #pragma once
 #include "DisplayableObject.h"
+#include "AnimationStrip.h"
 
 class Scykc5TileManager;
 class Scykc5Engine;
@@ -23,6 +24,8 @@ private:
     int m_tileX;
     int m_tileY;
     int m_range;
+
+    AnimationStrip<2> m_pulseAnim;
 
     static const int BOMB_FUSE_MS = 1000;
     int  m_placeTime = 0;

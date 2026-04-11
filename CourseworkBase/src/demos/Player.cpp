@@ -3,15 +3,28 @@
 #include "Scykc5Engine.h"
 #include "Scykc5TileManager.h"
 
+// Walk animation: 4 frames at 150ms each
+static const unsigned int PLAYER_COLORS[4] = { 0x1A6B3A, 0x2E8B57, 0x3EAB6A, 0x2E8B57 };
+
 Player::Player(Scykc5Engine* pEngine, Scykc5TileManager* pTiles)
     :DisplayableObject(0,0,pEngine, pTiles->getTileWidth(), pTiles->getTileHeight())
     , m_pEngine(pEngine)
     , m_pTiles(pTiles)
+    , m_walkAnim(150)
 {
     m_tileX = m_startTileX;
     m_tileY = m_startTileY;
     m_lastTileX = m_tileX;
     m_lastTileY = m_tileY;
+
+    // Try loading sprites; falls back to color animation if absent
+    const std::string paths[4] = {
+        "resources/player_walk0.png",
+        "resources/player_walk1.png",
+        "resources/player_walk2.png",
+        "resources/player_walk3.png"
+    };
+    m_walkAnim.loadFrames(paths);
 
     changeTileToScreen();
     setVisible(true);
@@ -21,13 +34,24 @@ void Player::virtDraw()
 {
     if (!isVisible()) return;
 
-    m_pEngine->drawForegroundRectangle(
-        m_iCurrentScreenX,
-        m_iCurrentScreenY,
-        m_iCurrentScreenX + m_iDrawWidth - 1,
-        m_iCurrentScreenY + m_iDrawHeight - 1,
-        0x2E8B57
-    );
+    if (m_walkAnim.isLoaded())
+    {
+        m_walkAnim.currentFrame().renderImageWithMask(
+            m_pEngine->getForegroundSurface(),
+            0, 0,
+            m_iCurrentScreenX, m_iCurrentScreenY,
+            m_iDrawWidth, m_iDrawHeight);
+    }
+    else
+    {
+        // Color-cycle animation: different green shades per frame
+        m_pEngine->drawForegroundRectangle(
+            m_iCurrentScreenX,
+            m_iCurrentScreenY,
+            m_iCurrentScreenX + m_iDrawWidth - 1,
+            m_iCurrentScreenY + m_iDrawHeight - 1,
+            PLAYER_COLORS[m_walkAnim.currentIndex()]);
+    }
 }
 
 //change tile coordinates to pixel coordinates
@@ -110,7 +134,8 @@ void Player::virtDoUpdate(int iCurrentTime)
         m_tileX = nextTileX;
         m_tileY = nextTileY;
         changeTileToScreen();
-        
+        m_walkAnim.update(iCurrentTime);
+
         m_pEngine->drawBackgroundString(300,425,"Press SPACE to place bomb",0x0000FF,NULL);
 
         m_lastMoveTime = iCurrentTime;

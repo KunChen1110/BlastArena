@@ -1,5 +1,6 @@
 #pragma once
 #include "DisplayableObject.h"
+#include "AnimationStrip.h"
 #include <vector>
 #include <utility>
 
@@ -17,7 +18,7 @@ public:
     // Pure virtual — subclasses implement their AI
     virtual void virtDoUpdate(int iCurrentTime) override = 0;
 
-    // Default draw — colored oval (subclasses override getColor for different color)
+    // Default draw — color-animated oval; subclasses override getColor for tint
     void virtDraw() override;
     virtual unsigned int getColor() const { return 0x808080; } // gray default
 
@@ -30,14 +31,14 @@ public:
     void die();  // marks dead, makes invisible
 
     // BFS shared by ChaserEnemy and PredictorEnemy
-    // Returns tile path from (startX,startY) to (goalX,goalY). Empty if unreachable.
     std::vector<std::pair<int,int>> computeBFSPath(
         int startX, int startY, int goalX, int goalY) const;
 
 protected:
-    // Move to the given tile (updates m_lastTile*, m_tileX/Y, screen pos, time)
     void moveToTile(int tx, int ty, int iCurrentTime);
     void changeTileToScreen();
+
+    AnimationStrip<3> m_idleAnim;
 
     Scykc5Engine*      m_pEngine;
     Scykc5TileManager* m_pTiles;

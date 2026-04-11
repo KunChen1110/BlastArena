@@ -10,6 +10,7 @@ Bomb::Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tile
     , m_tileX(tileX)
     , m_tileY(tileY)
     , m_range(range)
+    , m_pulseAnim(150)
     , m_finished(false)
 {
     m_placeTime = pEngine->getModifiedTime();
@@ -23,16 +24,26 @@ void Bomb::changeTileToScreen()
     m_iCurrentScreenY = m_pTiles->getScreenYForTileY(m_tileY);
 }
 
+// Pulse between dark slate and lighter grey
+static const unsigned int BOMB_PULSE_COLORS[2] = { 0x2F4F4F, 0x708090 };
+
 void Bomb::virtDraw()
 {
     if (!isVisible()) return;
+    unsigned int col = BOMB_PULSE_COLORS[m_pulseAnim.currentIndex()];
     getEngine()->drawForegroundOval(
         m_iCurrentScreenX,
         m_iCurrentScreenY,
         m_iCurrentScreenX + m_iDrawWidth - 1,
         m_iCurrentScreenY + m_iDrawHeight - 1,
-        0x2F4F4F
-    );
+        col);
+    // Fuse dot on top
+    getEngine()->drawForegroundOval(
+        m_iCurrentScreenX + m_iDrawWidth/2 - 3,
+        m_iCurrentScreenY + 2,
+        m_iCurrentScreenX + m_iDrawWidth/2 + 3,
+        m_iCurrentScreenY + 8,
+        0xFF6600);
 }
 
 void Bomb::virtDoUpdate(int iCurrentTime)
@@ -44,7 +55,10 @@ void Bomb::virtDoUpdate(int iCurrentTime)
         m_pEngine->explodeAt(m_tileX, m_tileY, m_range);
         setVisible(false);
         m_finished = true;
+        return;
     }
-    redrawDisplay();
+
+    if (m_pulseAnim.update(iCurrentTime))
+        redrawDisplay();
 }
 

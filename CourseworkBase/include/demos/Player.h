@@ -2,6 +2,7 @@
 #include "DisplayableObject.h"
 #include "Scykc5Engine.h"
 #include "Scykc5TileManager.h"
+#include "AnimationStrip.h"
 
 class Player : public DisplayableObject
 {
@@ -41,6 +42,8 @@ private:
     int m_moveIntervalMs = 120;
 
     int m_bombCount = 1;
+
+    AnimationStrip<4> m_walkAnim;
 
     void changeTileToScreen();
 };

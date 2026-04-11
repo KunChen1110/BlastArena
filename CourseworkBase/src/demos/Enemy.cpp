@@ -11,6 +11,7 @@
 Enemy::Enemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
              int startTileX, int startTileY, int moveIntervalMs)
     : DisplayableObject(0, 0, engine, Scykc5TileManager::TILE_SIZE, Scykc5TileManager::TILE_SIZE)
+    , m_idleAnim(200)
     , m_pEngine(engine)
     , m_pTiles(tiles)
     , m_pPlayer(player)
@@ -29,15 +30,36 @@ Enemy::~Enemy()
 {
 }
 
+// Brightness multipliers for 3-frame idle bob: dim, bright, mid
+static const int ANIM_SCALE[3] = { 180, 255, 220 };
+
 void Enemy::virtDraw()
 {
     if (!isVisible() || !m_bAlive) return;
-    m_pEngine->drawForegroundOval(
-        m_iCurrentScreenX, m_iCurrentScreenY,
-        m_iCurrentScreenX + m_iDrawWidth - 1,
-        m_iCurrentScreenY + m_iDrawHeight - 1,
-        getColor()
-    );
+
+    if (m_idleAnim.isLoaded())
+    {
+        m_idleAnim.currentFrame().renderImageWithMask(
+            m_pEngine->getForegroundSurface(),
+            0, 0,
+            m_iCurrentScreenX, m_iCurrentScreenY,
+            m_iDrawWidth, m_iDrawHeight);
+    }
+    else
+    {
+        // Animate brightness: scale each RGB channel by ANIM_SCALE factor
+        unsigned int base = getColor();
+        int s = ANIM_SCALE[m_idleAnim.currentIndex()];
+        int r = ((int)((base >> 16) & 0xFF) * s) / 255;
+        int g = ((int)((base >>  8) & 0xFF) * s) / 255;
+        int b = ((int)((base      ) & 0xFF) * s) / 255;
+        unsigned int col = ((unsigned int)r << 16) | ((unsigned int)g << 8) | (unsigned int)b;
+        m_pEngine->drawForegroundOval(
+            m_iCurrentScreenX, m_iCurrentScreenY,
+            m_iCurrentScreenX + m_iDrawWidth - 1,
+            m_iCurrentScreenY + m_iDrawHeight - 1,
+            col);
+    }
 }
 
 void Enemy::changeTileToScreen()
@@ -53,6 +75,7 @@ void Enemy::moveToTile(int tx, int ty, int iCurrentTime)
     m_tileX = tx;
     m_tileY = ty;
     m_lastMoveTime = iCurrentTime;
+    m_idleAnim.update(iCurrentTime);
     changeTileToScreen();
     redrawDisplay();
 }
