@@ -1,44 +1,52 @@
 #pragma once
 #include "BaseEngine.h"
-#include "Scykc5TileManager.h"
+#include "GameState.h"
+#include <memory>
 #include <vector>
 #include <utility>
 
-class Bomb;
-class Explosion;
-class Player;
-class Cart;
+class PlayingState;
 
 class Scykc5Engine : public BaseEngine
 {
 public:
     Scykc5Engine();
+
+    // Forwarding methods (called by Player, Bomb objects)
+    void tryPlaceBomb(int tileX, int tileY);
+    void explodeAt(int tileX, int tileY, int range = 1);
+    void checkPlayerCartCollision();  // kept for Player.cpp compatibility
+
+    // State transition helpers (called by states)
+    void setState(std::unique_ptr<GameState> s);
+    void transitionToPlaying();
+    void transitionToMenu();
+    void transitionToWin(int score = 0);
+    void transitionToLose();
+    void transitionToPaused();
+    void transitionToResume();
+
+    // Score/timing
+    int  getScore() const { return m_iScore; }
+    void addScore(int n) { m_iScore += n; }
+    void setScore(int n) { m_iScore = n; }
+
+    // Access the playing state's game logic (used by forwarding methods)
+    PlayingState* getPlayingState() { return m_pPlayingState; }
+
+    // These must be public because Player.cpp calls virtDrawStringsOnTop directly
     void virtSetupBackgroundBuffer() override;
     void virtDrawStringsOnTop() override;
     void virtDrawStringsUnderneath() override;
-    void virtMouseDown(int iButton, int iScreenX, int iScreenY) override;
-    int virtInitialiseObjects() override;
-    void explodeAt(int tileX, int tileY);
-    void tryPlaceBomb(int tileX, int tileY);
-    void checkPlayerCartCollision();
 
 private:
-    int m_iStartTime=0; //game start time
+    void virtMouseDown(int iButton, int iScreenX, int iScreenY) override;
+    void virtKeyDown(int iKeyCode) override;
+    int  virtInitialise() override;
+    int  virtInitialiseObjects() override;
 
-    static const int UI_H = 80;  
-    static const int ROOM_MARGIN = 20; 
-    static const int TILE_SIZE = 35;
-    static const int COLS=36;
-    static const int ROWS = 20;
+    std::unique_ptr<GameState> m_pCurrentState;
+    PlayingState* m_pPlayingState = nullptr;  // raw non-owning pointer for forwarding
 
-    static const int ROOM_LEFT = ROOM_MARGIN;
-    static const int ROOM_TOP  = UI_H + ROOM_MARGIN;
-    static const int ROOM_RIGHT = ROOM_LEFT + COLS * TILE_SIZE - 1;
-    static const int ROOM_BOTTOM = ROOM_TOP + ROWS * TILE_SIZE - 1;
-
-    Scykc5TileManager m_oTiles;
-    Explosion* m_pExplosion;
-    Bomb* m_pBomb;
-    Player* m_pPlayer;
-    Cart* m_pCart;
+    int m_iScore = 0;
 };

@@ -1,0 +1,368 @@
+#include "header.h"
+#include "PlayingState.h"
+#include "Scykc5Engine.h"
+#include "Player.h"
+#include "Explosion.h"
+#include "Scykc5TileManagerV2.h"
+#include "PowerUp.h"
+#include "RandomEnemy.h"
+#include "ChaserEnemy.h"
+#include "PredictorEnemy.h"
+#include <algorithm>
+#include <cstdlib>
+
+const char* PlayingState::LEVEL[20] =
+{
+    "####################################",
+    "#..**..**..**..**..**..**..**..**..#",
+    "#.####.####.####.####.####.####.##.#",
+    "#..**..**..**..**..**..**..**..**..#",
+    "#.####.####.####.####.####.####.##.#",
+    "#..**..**..**..**..**..**..**..**..#",
+    "#.####.####.####.####.####.####.##.#",
+    "#..**..**..**..**..**..**..**..**..#",
+    "#.####.####.####.####.####.####.##.#",
+    "#..................................#",
+    "#.####.####.####.####.####.####.##.#",
+    "#..**..**..**..**..**..**..**..**..#",
+    "#.####.####.####.####.####.####.##.#",
+    "#..**..**..**..**..**..**..**..**..#",
+    "#.####.####.####.####.####.####.##.#",
+    "#..**..**..**..**..**..**..**..**..#",
+    "#.####.####.####.####.####.####.##.#",
+    "#..**..**..**..**..**..**..**..**..#",
+    "#..................................#",
+    "####################################"
+};
+
+PlayingState::PlayingState()
+{
+}
+
+PlayingState::~PlayingState()
+{
+}
+
+void PlayingState::onEnter(Scykc5Engine* engine)
+{
+    m_iStartTime = engine->getModifiedTime();
+
+    // Initialize tile map once per game start (not on every background redraw)
+    m_oTiles.setTopLeftPositionOnScreen(ROOM_LEFT, ROOM_TOP);
+    for (int y = 0; y < ROWS; y++)
+    {
+        for (int x = 0; x < COLS; x++)
+        {
+            char c = LEVEL[y][x];
+            int value = 0;
+            if (c == '#') value = 1;
+            else if (c == '*') value = 2;
+            else value = 0;
+            m_oTiles.setMapValue(x, y, value);
+        }
+    }
+}
+
+void PlayingState::onExit(Scykc5Engine* engine)
+{
+    (void)engine;
+}
+
+void PlayingState::setupTileMap(Scykc5Engine* engine)
+{
+    m_oTiles.setTopLeftPositionOnScreen(ROOM_LEFT, ROOM_TOP);
+
+    for (int y = 0; y < ROWS; y++)
+    {
+        for (int x = 0; x < COLS; x++)
+        {
+            char c = LEVEL[y][x];
+            int value = 0;
+            if (c == '#') value = 1;
+            else if (c == '*') value = 2;
+            else value = 0;
+            m_oTiles.setMapValue(x, y, value);
+        }
+    }
+    m_oTiles.drawAllTiles(engine, engine->getBackgroundSurface());
+}
+
+void PlayingState::drawBackground(Scykc5Engine* engine)
+{
+    engine->fillBackground(0x800000);
+
+    // Draw HUD bar
+    engine->drawBackgroundRectangle(0, 0, engine->getWindowWidth() - 1, UI_H + ROOM_MARGIN, 0x000000);
+
+    engine->drawBackgroundTriangle(30, 20, 55, 70, 80, 20, 0xFF0000);
+    engine->drawBackgroundTriangle(100, 20, 125, 70, 150, 20, 0xFF0000);
+    engine->drawBackgroundTriangle(170, 20, 195, 70, 220, 20, 0xFF0000);
+
+    // Draw room
+    engine->drawBackgroundRectangle(ROOM_LEFT, ROOM_TOP, ROOM_RIGHT, ROOM_BOTTOM, 0x000000);
+
+    // Room wall borders
+    engine->drawBackgroundLine(ROOM_LEFT, ROOM_TOP, ROOM_RIGHT, ROOM_TOP, 0xFFFFFF);
+    engine->drawBackgroundLine(ROOM_LEFT, ROOM_BOTTOM, ROOM_RIGHT, ROOM_BOTTOM, 0xFFFFFF);
+    engine->drawBackgroundLine(ROOM_LEFT, ROOM_TOP, ROOM_LEFT, ROOM_BOTTOM, 0xFFFFFF);
+    engine->drawBackgroundLine(ROOM_RIGHT, ROOM_TOP, ROOM_RIGHT, ROOM_BOTTOM, 0xFFFFFF);
+
+    SimpleImage image = ImageManager::loadImage("resources/Board2.png", true);
+    image.renderImage(
+        engine->getBackgroundSurface(),
+        0, 0,
+        500, 10,
+        image.getWidth() * 20,
+        image.getHeight() * 10
+    );
+
+    m_oTiles.setTopLeftPositionOnScreen(ROOM_LEFT, ROOM_TOP);
+    m_oTiles.drawAllTiles(engine, engine->getBackgroundSurface());
+}
+
+void PlayingState::drawHUD(Scykc5Engine* engine)
+{
+    char buf[128];
+    int time = (engine->getModifiedTime() - m_iStartTime) / 1000;
+    snprintf(buf, sizeof(buf), "Time: %d", time);
+    engine->drawForegroundString(250, 20, buf, 0xFFFFFF, NULL);
+
+    char buf1[128];
+    snprintf(buf1, sizeof(buf1), "Time: %dms", engine->getModifiedTime() - m_iStartTime);
+    engine->drawForegroundString(800, 425, buf1, 0x000000, NULL);
+}
+
+void PlayingState::drawUnderneath(Scykc5Engine* engine)
+{
+    engine->drawBackgroundString(
+        300,
+        425,
+        "Press SPACE to place bomb",
+        0x0000FF,
+        NULL
+    );
+}
+
+int PlayingState::setupObjects(Scykc5Engine* engine)
+{
+    m_pEnemies.clear();
+    m_pPowerUps.clear();
+    m_pActiveBombs.clear();
+
+    engine->drawableObjectsChanged();
+    engine->destroyOldObjects(true);
+    engine->createObjectArray(5);
+
+    m_pPlayer = new Player(engine, &m_oTiles);
+    m_pPlayer->setVisible(true);
+    engine->storeObjectInArray(0, m_pPlayer);
+
+    m_pExplosion = new Explosion(engine, &m_oTiles);
+    m_pExplosion->setVisible(false);
+    engine->storeObjectInArray(1, m_pExplosion);
+
+    RandomEnemy* re = new RandomEnemy(engine, &m_oTiles, m_pPlayer, 34, 18);
+    re->setVisible(true);
+    engine->storeObjectInArray(2, re);
+    m_pEnemies.push_back(re);
+
+    ChaserEnemy* ce = new ChaserEnemy(engine, &m_oTiles, m_pPlayer, 34, 1);
+    ce->setVisible(true);
+    engine->storeObjectInArray(3, ce);
+    m_pEnemies.push_back(ce);
+
+    PredictorEnemy* pe = new PredictorEnemy(engine, &m_oTiles, m_pPlayer, 1, 18);
+    pe->setVisible(true);
+    engine->storeObjectInArray(4, pe);
+    m_pEnemies.push_back(pe);
+
+    return 0;
+}
+
+void PlayingState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
+{
+    if (iKeyCode == SDLK_ESCAPE)
+        engine->transitionToPaused();
+}
+
+void PlayingState::onMouseDown(Scykc5Engine* engine, int btn, int x, int y)
+{
+    (void)btn;
+    if (m_pPlayer)
+        m_pPlayer->setMousePosition(x, y);
+}
+
+void PlayingState::update(Scykc5Engine* engine, int iCurrentTime)
+{
+    (void)iCurrentTime;
+    checkPowerUpCollection(engine);
+    cleanupFinishedBombs(engine);
+}
+
+void PlayingState::tryPlaceBomb(Scykc5Engine* engine, int tileX, int tileY)
+{
+    if (!m_pPlayer) return;
+    if ((int)m_pActiveBombs.size() >= m_pPlayer->getBombCount()) return;
+
+    Bomb* b = new Bomb(engine, &m_oTiles, tileX, tileY);
+    m_pActiveBombs.push_back(b);
+    engine->appendObjectToArray(b);
+    engine->drawableObjectsChanged();
+}
+
+void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int range)
+{
+    std::vector<std::pair<int,int>> blastTiles;
+    blastTiles.push_back(std::make_pair(tileX, tileY));
+
+    const int dx[4] = {1, -1, 0, 0};
+    const int dy[4] = {0, 0, 1, -1};
+
+    for (int i = 0; i < 4; i++)
+    {
+        for (int step = 1; step <= range; step++)
+        {
+            int nextTileX = tileX + dx[i] * step;
+            int nextTileY = tileY + dy[i] * step;
+
+            if (nextTileX < 0 || nextTileX >= COLS || nextTileY < 0 || nextTileY >= ROWS) break;
+
+            int value = m_oTiles.getMapValue(nextTileX, nextTileY);
+
+            if (value == 1) break;  // permanent wall blocks and stops blast
+
+            blastTiles.push_back(std::make_pair(nextTileX, nextTileY));
+
+            if (value == 2)
+            {
+                m_oTiles.setMapValue(nextTileX, nextTileY, 0);
+                if (rand() % 100 < 35)
+                {
+                    PowerUp::Type puType = (rand() % 2 == 0) ? PowerUp::ExtraBomb : PowerUp::SpeedBoost;
+                    spawnPowerUp(engine, nextTileX, nextTileY, puType);
+                }
+                break;  // fence stops further blast in this direction
+            }
+        }
+    }
+
+    // Kill any enemies in blast tiles
+    std::vector<Enemy*> toKill;
+    for (int i = 0; i < (int)m_pEnemies.size(); i++)
+    {
+        Enemy* e = m_pEnemies[i];
+        if (!e || !e->isAlive()) continue;
+        for (int j = 0; j < (int)blastTiles.size(); j++)
+        {
+            if (e->getTileX() == blastTiles[j].first &&
+                e->getTileY() == blastTiles[j].second)
+            {
+                toKill.push_back(e);
+                break;
+            }
+        }
+    }
+    for (int i = 0; i < (int)toKill.size(); i++)
+        killEnemy(engine, toKill[i]);
+
+    engine->lockBackgroundForDrawing();
+    m_oTiles.drawAllTiles(engine, engine->getBackgroundSurface());
+    engine->unlockBackgroundForDrawing();
+
+    if (!m_pExplosion) return;
+    m_pExplosion->trigger(blastTiles, engine->getModifiedTime());
+    engine->redrawDisplay();
+}
+
+void PlayingState::checkPlayerEnemyCollision(Scykc5Engine* engine)
+{
+    if (!m_pPlayer) return;
+    for (int i = 0; i < (int)m_pEnemies.size(); i++)
+    {
+        Enemy* e = m_pEnemies[i];
+        if (!e || !e->isAlive()) continue;
+        if (e->getTileX() == m_pPlayer->getTileX() &&
+            e->getTileY() == m_pPlayer->getTileY())
+        {
+            engine->transitionToLose();
+            return;
+        }
+    }
+}
+
+void PlayingState::killEnemy(Scykc5Engine* engine, Enemy* e)
+{
+    e->die();
+    engine->removeDisplayableObject(e);
+    engine->drawableObjectsChanged();
+    m_pEnemies.erase(std::remove(m_pEnemies.begin(), m_pEnemies.end(), e), m_pEnemies.end());
+    delete e;
+
+    // Check win condition: all enemies dead
+    if (m_pEnemies.empty())
+        engine->transitionToWin(engine->getScore());
+}
+
+void PlayingState::spawnPowerUp(Scykc5Engine* engine, int tx, int ty, PowerUp::Type type)
+{
+    PowerUp* pu = new PowerUp(engine, &m_oTiles, tx, ty, type);
+    m_pPowerUps.push_back(pu);
+    engine->appendObjectToArray(pu);   // dynamic ADD mid-game
+    engine->drawableObjectsChanged();  // mandatory notification
+}
+
+void PlayingState::collectPowerUp(Scykc5Engine* engine, PowerUp* pu)
+{
+    engine->addScore(100);
+
+    // Apply power-up effect to player
+    if (m_pPlayer)
+    {
+        if (pu->getType() == PowerUp::ExtraBomb)
+            m_pPlayer->addBomb();
+        else
+            m_pPlayer->addSpeed();
+    }
+
+    engine->lockBackgroundForDrawing();
+    m_oTiles.collectPowerUp(pu->getTileX(), pu->getTileY(), engine, engine->getBackgroundSurface());
+    engine->unlockBackgroundForDrawing();
+
+    engine->removeDisplayableObject(pu);
+    engine->drawableObjectsChanged();
+    m_pPowerUps.erase(std::remove(m_pPowerUps.begin(), m_pPowerUps.end(), pu), m_pPowerUps.end());
+    delete pu;
+}
+
+void PlayingState::checkPowerUpCollection(Scykc5Engine* engine)
+{
+    if (!m_pPlayer) return;
+
+    std::vector<PowerUp*> toCollect;
+    for (int i = 0; i < (int)m_pPowerUps.size(); i++)
+    {
+        PowerUp* pu = m_pPowerUps[i];
+        if (pu && pu->getTileX() == m_pPlayer->getTileX()
+               && pu->getTileY() == m_pPlayer->getTileY())
+            toCollect.push_back(pu);
+    }
+    for (int i = 0; i < (int)toCollect.size(); i++)
+        collectPowerUp(engine, toCollect[i]);
+}
+
+void PlayingState::cleanupFinishedBombs(Scykc5Engine* engine)
+{
+    std::vector<Bomb*> toRemove;
+    for (int i = 0; i < (int)m_pActiveBombs.size(); i++)
+        if (m_pActiveBombs[i]->isFinished())
+            toRemove.push_back(m_pActiveBombs[i]);
+
+    for (int i = 0; i < (int)toRemove.size(); i++)
+    {
+        Bomb* b = toRemove[i];
+        engine->removeDisplayableObject(b);
+        engine->drawableObjectsChanged();
+        m_pActiveBombs.erase(std::remove(m_pActiveBombs.begin(), m_pActiveBombs.end(), b), m_pActiveBombs.end());
+        delete b;
+    }
+}

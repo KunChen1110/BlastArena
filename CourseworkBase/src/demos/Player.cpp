@@ -67,6 +67,17 @@ void Player::setMousePosition(int iScreenX, int iScreenY )
     }
 }
 
+void Player::addBomb()
+{
+    m_bombCount++;
+}
+
+void Player::addSpeed()
+{
+    if (m_moveIntervalMs > 60)
+        m_moveIntervalMs -= 30;
+}
+
 void Player::virtDoUpdate(int iCurrentTime)
 {
     //can not move too fast

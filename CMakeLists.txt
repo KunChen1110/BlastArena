@@ -48,6 +48,17 @@ set(SOURCE_FILES
     CourseworkBase/src/demos/Bomb.cpp
     CourseworkBase/src/demos/Explosion.cpp
     CourseworkBase/src/demos/Cart.cpp
+    CourseworkBase/src/demos/PlayingState.cpp
+    CourseworkBase/src/demos/Enemy.cpp
+    CourseworkBase/src/demos/RandomEnemy.cpp
+    CourseworkBase/src/demos/ChaserEnemy.cpp
+    CourseworkBase/src/demos/PredictorEnemy.cpp
+    CourseworkBase/src/demos/MenuState.cpp
+    CourseworkBase/src/demos/WinState.cpp
+    CourseworkBase/src/demos/LoseState.cpp
+    CourseworkBase/src/demos/PausedState.cpp
+    CourseworkBase/src/demos/Scykc5TileManagerV2.cpp
+    CourseworkBase/src/demos/PowerUp.cpp
 
     # Advanced demo source files
     CourseworkBase/src/demos/advanced/DraggingDemo.cpp

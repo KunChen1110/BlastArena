@@ -13,13 +13,16 @@ public:
     void setMousePosition( int iScreenX, int iScreenY );
     void resetToStart();
 
-    //use for collision in cart
     int getTileX() const { return m_tileX; }
     int getTileY() const { return m_tileY; }
 
     int getLastTileX() const { return m_lastTileX; }
     int getLastTileY() const { return m_lastTileY; }
     int getLastMoveTime() const { return m_lastMoveTime; }
+
+    int getBombCount() const { return m_bombCount; }
+    void addBomb();    // called when ExtraBomb power-up collected
+    void addSpeed();   // called when SpeedBoost power-up collected
 
 private:
     Scykc5Engine* m_pEngine;
@@ -31,12 +34,13 @@ private:
     int m_startTileX = 1;
     int m_startTileY = 1;
 
-    //use for collision
     int m_lastTileX;
     int m_lastTileY;
 
     int m_lastMoveTime = 0;
-    int m_moveIntervalMs = 120; //move every 120ms
+    int m_moveIntervalMs = 120;
+
+    int m_bombCount = 1;
 
     void changeTileToScreen();
 };
