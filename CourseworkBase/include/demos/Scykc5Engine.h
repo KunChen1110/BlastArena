@@ -25,6 +25,8 @@ public:
     void transitionToLose();
     void transitionToPaused();
     void transitionToResume();
+    void transitionToNameEntry(int score);
+    void transitionToPlayingFromSave();
 
     // Score/timing
     int  getScore() const { return m_iScore; }

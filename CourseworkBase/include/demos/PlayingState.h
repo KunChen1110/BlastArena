@@ -4,6 +4,7 @@
 #include "Enemy.h"
 #include "PowerUp.h"
 #include "Bomb.h"
+#include "SaveManager.h"
 #include <vector>
 #include <utility>
 #include <algorithm>
@@ -15,7 +16,7 @@ class Scykc5Engine;
 class PlayingState : public GameState
 {
 public:
-    PlayingState();
+    explicit PlayingState(bool loadFromSave = false);
     ~PlayingState();
 
     void onEnter(Scykc5Engine* engine) override;
@@ -55,7 +56,8 @@ private:
     std::vector<PowerUp*> m_pPowerUps;
     std::vector<Bomb*>    m_pActiveBombs;
 
-    int m_iStartTime = 0;
+    int  m_iStartTime = 0;
+    bool m_bLoadFromSave = false;
 
     static const char* LEVEL[20];
 

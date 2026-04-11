@@ -5,6 +5,7 @@
 #include "WinState.h"
 #include "LoseState.h"
 #include "PausedState.h"
+#include "NameEntryState.h"
 
 Scykc5Engine::Scykc5Engine()
 {
@@ -80,7 +81,12 @@ void Scykc5Engine::checkPlayerCartCollision()
 void Scykc5Engine::transitionToPlaying()
 {
     setScore(0);
-    setState(std::unique_ptr<GameState>(new PlayingState()));
+    setState(std::unique_ptr<GameState>(new PlayingState(false)));
+}
+
+void Scykc5Engine::transitionToPlayingFromSave()
+{
+    setState(std::unique_ptr<GameState>(new PlayingState(true)));
 }
 
 void Scykc5Engine::transitionToMenu()
@@ -106,6 +112,11 @@ void Scykc5Engine::transitionToPaused()
 void Scykc5Engine::transitionToResume()
 {
     setState(std::unique_ptr<GameState>(new PlayingState()));
+}
+
+void Scykc5Engine::transitionToNameEntry(int score)
+{
+    setState(std::unique_ptr<GameState>(new NameEntryState(score)));
 }
 
 // Call state::update every game tick so power-up collection, bomb cleanup, etc. run

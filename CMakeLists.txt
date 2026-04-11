@@ -59,6 +59,8 @@ set(SOURCE_FILES
     CourseworkBase/src/demos/PausedState.cpp
     CourseworkBase/src/demos/Scykc5TileManagerV2.cpp
     CourseworkBase/src/demos/PowerUp.cpp
+    CourseworkBase/src/demos/SaveManager.cpp
+    CourseworkBase/src/demos/NameEntryState.cpp
 
     # Advanced demo source files
     CourseworkBase/src/demos/advanced/DraggingDemo.cpp

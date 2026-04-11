@@ -27,8 +27,8 @@ void WinState::drawBackground(Scykc5Engine* engine)
         0xFFFFFF, NULL
     );
     engine->drawBackgroundString(
-        engine->getWindowWidth() / 2 - 100, 290,
-        "Press ENTER to return to menu",
+        engine->getWindowWidth() / 2 - 110, 290,
+        "Press ENTER to enter your name",
         0xAAAAAA, NULL
     );
 }
@@ -44,5 +44,5 @@ int WinState::setupObjects(Scykc5Engine* engine)
 void WinState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
 {
     if (iKeyCode == SDLK_RETURN)
-        engine->transitionToMenu();
+        engine->transitionToNameEntry(m_iScore);  // enter name before going to menu
 }

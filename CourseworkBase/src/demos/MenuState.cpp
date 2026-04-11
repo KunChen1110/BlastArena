@@ -164,5 +164,5 @@ void MenuState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
     if (iKeyCode == SDLK_RETURN)
         engine->transitionToPlaying();
     else if (iKeyCode == SDLK_l)
-        engine->transitionToPlaying();  // Phase 8: will load saved state
+        engine->transitionToPlayingFromSave();
 }

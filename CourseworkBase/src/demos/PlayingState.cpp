@@ -8,6 +8,7 @@
 #include "RandomEnemy.h"
 #include "ChaserEnemy.h"
 #include "PredictorEnemy.h"
+#include "SaveManager.h"
 #include <algorithm>
 #include <cstdlib>
 
@@ -35,7 +36,8 @@ const char* PlayingState::LEVEL[20] =
     "####################################"
 };
 
-PlayingState::PlayingState()
+PlayingState::PlayingState(bool loadFromSave)
+    : m_bLoadFromSave(loadFromSave)
 {
 }
 
@@ -46,9 +48,22 @@ PlayingState::~PlayingState()
 void PlayingState::onEnter(Scykc5Engine* engine)
 {
     m_iStartTime = engine->getModifiedTime();
-
-    // Initialize tile map once per game start (not on every background redraw)
     m_oTiles.setTopLeftPositionOnScreen(ROOM_LEFT, ROOM_TOP);
+
+    if (m_bLoadFromSave)
+    {
+        // Try to load tile map from saved level file
+        int savedTiles[COLS * ROWS];
+        if (SaveManager::loadLevel("resources/saves/level.txt", savedTiles))
+        {
+            for (int y = 0; y < ROWS; y++)
+                for (int x = 0; x < COLS; x++)
+                    m_oTiles.setMapValue(x, y, savedTiles[y * COLS + x]);
+            return;
+        }
+    }
+
+    // Default: initialize from hardcoded LEVEL array
     for (int y = 0; y < ROWS; y++)
     {
         for (int x = 0; x < COLS; x++)
@@ -182,7 +197,47 @@ int PlayingState::setupObjects(Scykc5Engine* engine)
 void PlayingState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
 {
     if (iKeyCode == SDLK_ESCAPE)
+    {
         engine->transitionToPaused();
+        return;
+    }
+
+    if (iKeyCode == SDLK_s)
+    {
+        // Save game state: tile map + player + enemies
+        GameSnapshot snap;
+        memset(&snap, 0, sizeof(snap));
+
+        if (m_pPlayer)
+        {
+            snap.playerTileX       = m_pPlayer->getTileX();
+            snap.playerTileY       = m_pPlayer->getTileY();
+            snap.playerBombCount   = m_pPlayer->getBombCount();
+            snap.playerMoveInterval = 120;  // default (Player doesn't expose it yet)
+        }
+
+        for (int y = 0; y < ROWS; y++)
+            for (int x = 0; x < COLS; x++)
+                snap.tiles[y * COLS + x] = m_oTiles.getMapValue(x, y);
+
+        snap.enemyCount = (int)m_pEnemies.size();
+        for (int i = 0; i < snap.enemyCount && i < 3; i++)
+        {
+            Enemy* e = m_pEnemies[i];
+            // Determine type by dynamic_cast order
+            if (dynamic_cast<RandomEnemy*>(e))    snap.enemies[i].type = 0;
+            else if (dynamic_cast<ChaserEnemy*>(e))   snap.enemies[i].type = 1;
+            else                                       snap.enemies[i].type = 2;
+            snap.enemies[i].tileX = e->getTileX();
+            snap.enemies[i].tileY = e->getTileY();
+            snap.enemies[i].alive = e->isAlive();
+        }
+        snap.score = engine->getScore();
+
+        SaveManager::saveGameState(SaveManager::SAVE_PATH, snap);
+        SaveManager::saveLevel("resources/saves/level.txt", snap.tiles);
+        return;
+    }
 }
 
 void PlayingState::onMouseDown(Scykc5Engine* engine, int btn, int x, int y)
