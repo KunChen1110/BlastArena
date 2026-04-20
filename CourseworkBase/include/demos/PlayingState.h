@@ -59,6 +59,11 @@ private:
     int  m_iStartTime = 0;
     bool m_bLoadFromSave = false;
 
+    // Deferred transitions: set inside update/collision callbacks,
+    // processed at the end of update() to avoid destroying state mid-loop
+    bool m_bPendingLose = false;
+    bool m_bPendingWin  = false;
+
     static const char* LEVEL[20];
 
     void setupTileMap(Scykc5Engine* engine);

@@ -110,11 +110,6 @@ void PlayingState::drawBackground(Scykc5Engine* engine)
     // Draw HUD bar
     engine->drawBackgroundRectangle(0, 0, engine->getWindowWidth() - 1, UI_H + ROOM_MARGIN, 0x000000);
 
-    // Life indicators (decorative)
-    engine->drawBackgroundTriangle(30, 15, 55, 65, 80, 15, 0x8B0000);
-    engine->drawBackgroundTriangle(100, 15, 125, 65, 150, 15, 0x8B0000);
-    engine->drawBackgroundTriangle(170, 15, 195, 65, 220, 15, 0x8B0000);
-
     // Draw room
     engine->drawBackgroundRectangle(ROOM_LEFT, ROOM_TOP, ROOM_RIGHT, ROOM_BOTTOM, 0x000000);
 
@@ -123,15 +118,6 @@ void PlayingState::drawBackground(Scykc5Engine* engine)
     engine->drawBackgroundLine(ROOM_LEFT, ROOM_BOTTOM, ROOM_RIGHT, ROOM_BOTTOM, 0xFFFFFF);
     engine->drawBackgroundLine(ROOM_LEFT, ROOM_TOP, ROOM_LEFT, ROOM_BOTTOM, 0xFFFFFF);
     engine->drawBackgroundLine(ROOM_RIGHT, ROOM_TOP, ROOM_RIGHT, ROOM_BOTTOM, 0xFFFFFF);
-
-    SimpleImage image = ImageManager::loadImage("resources/Board2.png", true);
-    image.renderImage(
-        engine->getBackgroundSurface(),
-        0, 0,
-        500, 10,
-        image.getWidth() * 20,
-        image.getHeight() * 10
-    );
 
     m_oTiles.setTopLeftPositionOnScreen(ROOM_LEFT, ROOM_TOP);
     m_oTiles.drawAllTiles(engine, engine->getBackgroundSurface());
@@ -167,13 +153,9 @@ void PlayingState::drawHUD(Scykc5Engine* engine)
     engine->drawForegroundString(30, 25, "ESC=Pause  S=Save", 0x888888, NULL);
 }
 
-void PlayingState::drawUnderneath(Scykc5Engine* engine)
+void PlayingState::drawUnderneath(Scykc5Engine* /*engine*/)
 {
-    engine->drawBackgroundString(
-        30, 445,
-        "SPACE=Bomb  Arrows=Move  Mouse=Teleport  S=Save  ESC=Pause",
-        0x555555, NULL
-    );
+    // Nothing to draw underneath
 }
 
 int PlayingState::setupObjects(Scykc5Engine* engine)
@@ -270,6 +252,21 @@ void PlayingState::update(Scykc5Engine* engine, int iCurrentTime)
     (void)iCurrentTime;
     checkPowerUpCollection(engine);
     cleanupFinishedBombs(engine);
+
+    // Process deferred state transitions AFTER the update loop completes,
+    // so we never destroy PlayingState while iterating over its objects
+    if (m_bPendingLose)
+    {
+        m_bPendingLose = false;
+        engine->transitionToLose();
+        return;
+    }
+    if (m_bPendingWin)
+    {
+        m_bPendingWin = false;
+        engine->transitionToWin(engine->getScore());
+        return;
+    }
 }
 
 void PlayingState::tryPlaceBomb(Scykc5Engine* engine, int tileX, int tileY)
@@ -362,7 +359,7 @@ void PlayingState::checkPlayerEnemyCollision(Scykc5Engine* engine)
         float dist = std::sqrt((float)(dx*dx + dy*dy));
         if (dist < threshold)
         {
-            engine->transitionToLose();
+            m_bPendingLose = true;
             return;
         }
     }
@@ -377,9 +374,9 @@ void PlayingState::killEnemy(Scykc5Engine* engine, Enemy* e)
     m_pEnemies.erase(std::remove(m_pEnemies.begin(), m_pEnemies.end(), e), m_pEnemies.end());
     delete e;
 
-    // Win condition: all enemies dead
+    // Win condition: all enemies dead — defer so we don't destroy state mid-loop
     if (m_pEnemies.empty())
-        engine->transitionToWin(engine->getScore());
+        m_bPendingWin = true;
 }
 
 void PlayingState::spawnPowerUp(Scykc5Engine* engine, int tx, int ty, PowerUp::Type type)
