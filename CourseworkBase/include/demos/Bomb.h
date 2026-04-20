@@ -25,7 +25,7 @@ private:
     int m_tileY;
     int m_range;
 
-    AnimationStrip<2> m_pulseAnim;
+    AnimationStrip<3> m_pulseAnim;
 
     static const int BOMB_FUSE_MS = 1000;
     int  m_placeTime = 0;

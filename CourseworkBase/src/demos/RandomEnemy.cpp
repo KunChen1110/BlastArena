@@ -9,6 +9,12 @@ RandomEnemy::RandomEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player*
                          int startTileX, int startTileY)
     : Enemy(engine, tiles, player, startTileX, startTileY, 350)
 {
+    const std::string paths[3] = {
+        "resources/enemy1_0.png",
+        "resources/enemy1_1.png",
+        "resources/enemy1_2.png"
+    };
+    m_idleAnim.loadFrames(paths);
 }
 
 void RandomEnemy::virtDoUpdate(int iCurrentTime)

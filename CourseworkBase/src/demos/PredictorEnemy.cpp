@@ -13,6 +13,12 @@ PredictorEnemy::PredictorEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, P
     , m_playerVX(0)
     , m_playerVY(0)
 {
+    const std::string paths[3] = {
+        "resources/enemy3_0.png",
+        "resources/enemy3_1.png",
+        "resources/enemy3_2.png"
+    };
+    m_idleAnim.loadFrames(paths);
 }
 
 void PredictorEnemy::virtDoUpdate(int iCurrentTime)

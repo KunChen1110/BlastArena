@@ -10,9 +10,16 @@ Bomb::Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tile
     , m_tileX(tileX)
     , m_tileY(tileY)
     , m_range(range)
-    , m_pulseAnim(150)
+    , m_pulseAnim(200)
     , m_finished(false)
 {
+    const std::string paths[3] = {
+        "resources/bomb1.png",
+        "resources/bomb2.png",
+        "resources/bomb3.png"
+    };
+    m_pulseAnim.loadFrames(paths);
+
     m_placeTime = pEngine->getModifiedTime();
     changeTileToScreen();
     setVisible(true);
@@ -24,26 +31,36 @@ void Bomb::changeTileToScreen()
     m_iCurrentScreenY = m_pTiles->getScreenYForTileY(m_tileY);
 }
 
-// Pulse between dark slate and lighter grey
-static const unsigned int BOMB_PULSE_COLORS[2] = { 0x2F4F4F, 0x708090 };
+// Fallback colors for when sprites are absent
+static const unsigned int BOMB_PULSE_COLORS[3] = { 0x2F4F4F, 0x708090, 0x2F4F4F };
 
 void Bomb::virtDraw()
 {
     if (!isVisible()) return;
-    unsigned int col = BOMB_PULSE_COLORS[m_pulseAnim.currentIndex()];
-    getEngine()->drawForegroundOval(
-        m_iCurrentScreenX,
-        m_iCurrentScreenY,
-        m_iCurrentScreenX + m_iDrawWidth - 1,
-        m_iCurrentScreenY + m_iDrawHeight - 1,
-        col);
-    // Fuse dot on top
-    getEngine()->drawForegroundOval(
-        m_iCurrentScreenX + m_iDrawWidth/2 - 3,
-        m_iCurrentScreenY + 2,
-        m_iCurrentScreenX + m_iDrawWidth/2 + 3,
-        m_iCurrentScreenY + 8,
-        0xFF6600);
+
+    if (m_pulseAnim.isLoaded())
+    {
+        m_pulseAnim.currentFrame().renderImageWithMask(
+            m_pEngine->getForegroundSurface(),
+            0, 0,
+            m_iCurrentScreenX, m_iCurrentScreenY,
+            m_iDrawWidth, m_iDrawHeight);
+    }
+    else
+    {
+        unsigned int col = BOMB_PULSE_COLORS[m_pulseAnim.currentIndex()];
+        getEngine()->drawForegroundOval(
+            m_iCurrentScreenX, m_iCurrentScreenY,
+            m_iCurrentScreenX + m_iDrawWidth - 1,
+            m_iCurrentScreenY + m_iDrawHeight - 1,
+            col);
+        getEngine()->drawForegroundOval(
+            m_iCurrentScreenX + m_iDrawWidth/2 - 3,
+            m_iCurrentScreenY + 2,
+            m_iCurrentScreenX + m_iDrawWidth/2 + 3,
+            m_iCurrentScreenY + 8,
+            0xFF6600);
+    }
 }
 
 void Bomb::virtDoUpdate(int iCurrentTime)

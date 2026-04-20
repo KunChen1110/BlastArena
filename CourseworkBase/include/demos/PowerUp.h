@@ -1,5 +1,6 @@
 #pragma once
 #include "DisplayableObject.h"
+#include "SimpleImage.h"
 
 class Scykc5Engine;
 class Scykc5TileManagerV2;
@@ -32,6 +33,7 @@ private:
     int  m_tileY;
     Type m_type;
 
+    SimpleImage m_oImage;
     int  m_iLastPulseTime;
     bool m_bPulseOn;
     static const int PULSE_MS = 300;

@@ -3,9 +3,9 @@
 #include "Scykc5Engine.h"
 #include "Scykc5TileManager.h"
 
-// 6-frame blast: white → yellow → orange → red → dark-red → black
-static const unsigned int BLAST_COLORS[6] = {
-    0xFFFFFF, 0xFFFF00, 0xFF8800, 0xFF3300, 0x881100, 0x220000
+// 8-frame fallback colors: white → yellow → orange → red → dark-red → black
+static const unsigned int BLAST_COLORS[8] = {
+    0xFFFFFF, 0xFFFF00, 0xFF8800, 0xFF3300, 0xFF1100, 0x881100, 0x440000, 0x110000
 };
 
 Explosion::Explosion(Scykc5Engine* pEngine, Scykc5TileManager* pTiles)
@@ -14,6 +14,13 @@ Explosion::Explosion(Scykc5Engine* pEngine, Scykc5TileManager* pTiles)
     , m_pTiles(pTiles)
     , m_blastAnim(60)
 {
+    const std::string paths[8] = {
+        "resources/boom_0.png", "resources/boom_1.png",
+        "resources/boom_2.png", "resources/boom_3.png",
+        "resources/boom_4.png", "resources/boom_5.png",
+        "resources/boom_6.png", "resources/boom_7.png"
+    };
+    m_blastAnim.loadFrames(paths);
 }
 
 
@@ -31,15 +38,24 @@ void Explosion::virtDraw()
 {
     if (!isVisible()) return;
 
-    unsigned int col = BLAST_COLORS[m_blastAnim.currentIndex()];
+    int tw = m_pTiles->getTileWidth();
+    int th = m_pTiles->getTileHeight();
 
     for (const auto& p : m_blastTiles)
     {
         int sx = m_pTiles->getScreenXForTileX(p.first);
         int sy = m_pTiles->getScreenYForTileY(p.second);
-        int x2 = sx + m_pTiles->getTileWidth()  - 1;
-        int y2 = sy + m_pTiles->getTileHeight() - 1;
-        getEngine()->drawForegroundRectangle(sx, sy, x2, y2, col);
+        if (m_blastAnim.isLoaded())
+        {
+            m_blastAnim.currentFrame().renderImageWithMask(
+                getEngine()->getForegroundSurface(),
+                0, 0, sx, sy, tw, th);
+        }
+        else
+        {
+            unsigned int col = BLAST_COLORS[m_blastAnim.currentIndex()];
+            getEngine()->drawForegroundRectangle(sx, sy, sx + tw - 1, sy + th - 1, col);
+        }
     }
 }
 

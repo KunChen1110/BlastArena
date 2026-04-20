@@ -4,7 +4,9 @@
 Scykc5TileManager::Scykc5TileManager()
     : TileManager(TILE_SIZE, TILE_SIZE, COLS, ROWS)
 {
-   image = ImageManager::loadImage("resources/wall.png",true);
+    image       = ImageManager::loadImage("resources/wall.png",     true);
+    m_imgFloor  = ImageManager::loadImage("resources/tile_earth.png", true);
+    m_imgFence  = ImageManager::loadImage("resources/tile_grass.png", true);
 }
 
 void Scykc5TileManager::virtDrawTileAt(
@@ -17,41 +19,54 @@ void Scykc5TileManager::virtDrawTileAt(
         int value = getMapValue(iMapX, iMapY);
         unsigned int colour;
         
+        int tw = getTileWidth();
+        int th = getTileHeight();
+
         switch (value){
             case empty:
-                colour = 0xFFFFFF;
-                break;
+            case visited:
+                if (m_imgFloor.exists())
+                {
+                    m_imgFloor.renderImage(pSurface, 0, 0,
+                        iStartPositionScreenX, iStartPositionScreenY, tw, th);
+                }
+                else
+                {
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX, iStartPositionScreenY,
+                        iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+                        0xFFFFFF);
+                }
+                return;
             case wall:
                 pSurface->drawRectangle(
-                iStartPositionScreenX,
-                iStartPositionScreenY,
-                iStartPositionScreenX + getTileWidth() - 1,
-                iStartPositionScreenY + getTileHeight() - 1,
-                0x202060
-                );
-                image.renderImage(
-                    pSurface,
-                    0,0,
-                    iStartPositionScreenX,
-                    iStartPositionScreenY,
-                    image.getWidth(),
-                    image.getHeight()
-                );
+                    iStartPositionScreenX, iStartPositionScreenY,
+                    iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+                    0x202060);
+                image.renderImage(pSurface, 0, 0,
+                    iStartPositionScreenX, iStartPositionScreenY,
+                    image.getWidth(), image.getHeight());
                 return;
             case fence:
-                colour = 0xA0522D;
-                break;
-            case visited:
-                colour = 0x808080;
+                if (m_imgFence.exists())
+                {
+                    m_imgFence.renderImage(pSurface, 0, 0,
+                        iStartPositionScreenX, iStartPositionScreenY, tw, th);
+                }
+                else
+                {
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX, iStartPositionScreenY,
+                        iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+                        0xA0522D);
+                }
+                return;
         }
 
-        pEngine->drawBackgroundRectangle(
-        iStartPositionScreenX,
-        iStartPositionScreenY,
-        iStartPositionScreenX + getTileWidth() -1 ,
-        iStartPositionScreenY + getTileHeight() -1,
-        colour
-    );
+        pSurface->drawRectangle(
+            iStartPositionScreenX, iStartPositionScreenY,
+            iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+            0x808080);
 }
 
 int Scykc5TileManager::getScreenXForTileX(int tileX) const

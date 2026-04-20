@@ -22,8 +22,8 @@ private:
     Scykc5Engine* m_pEngine;
     Scykc5TileManager* m_pTiles;
 
-    static const int EXPLOSION_MS = 360;  // 6 frames × 60ms
-    AnimationStrip<6> m_blastAnim;
+    static const int EXPLOSION_MS = 480;  // 8 frames × 60ms
+    AnimationStrip<8> m_blastAnim;
     std::vector<std::pair<int,int>> m_blastTiles;
     int m_startTime = 0;
     bool m_active = false;

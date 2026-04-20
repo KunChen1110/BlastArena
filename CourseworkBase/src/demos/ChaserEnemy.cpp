@@ -10,6 +10,12 @@ ChaserEnemy::ChaserEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player*
     , m_lastPlayerTileX(-1)
     , m_lastPlayerTileY(-1)
 {
+    const std::string paths[3] = {
+        "resources/enemy2_0.png",
+        "resources/enemy2_1.png",
+        "resources/enemy2_2.png"
+    };
+    m_idleAnim.loadFrames(paths);
 }
 
 void ChaserEnemy::virtDoUpdate(int iCurrentTime)
