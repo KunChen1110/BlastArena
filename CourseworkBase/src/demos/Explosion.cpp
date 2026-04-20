@@ -49,7 +49,8 @@ void Explosion::virtDraw()
         {
             m_blastAnim.currentFrame().renderImageWithMask(
                 getEngine()->getForegroundSurface(),
-                0, 0, sx, sy, tw, th);
+                0, 0, sx, sy, tw, th,
+                0xFF00FF);
         }
         else
         {

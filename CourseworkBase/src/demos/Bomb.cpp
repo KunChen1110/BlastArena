@@ -44,7 +44,8 @@ void Bomb::virtDraw()
             m_pEngine->getForegroundSurface(),
             0, 0,
             m_iCurrentScreenX, m_iCurrentScreenY,
-            m_iDrawWidth, m_iDrawHeight);
+            m_iDrawWidth, m_iDrawHeight,
+            0xFF00FF);
     }
     else
     {

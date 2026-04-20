@@ -35,7 +35,8 @@ public:
 private:
     int ROOM_LEFT = 20;
     int ROOM_TOP = 100;
-    SimpleImage image;
-    SimpleImage m_imgFloor;
-    SimpleImage m_imgFence;
+    SimpleImage image;        // wall sprite
+    SimpleImage m_imgEarth;   // earth floor tile
+    SimpleImage m_imgGrass;   // grass floor tile
+    SimpleImage m_imgFenceObj; // fence overlay sprite
 };
