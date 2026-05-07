@@ -210,7 +210,9 @@ void PlayingState::drawHUD(Scykc5Engine* engine)
     else
         engine->drawForegroundOval(38, 18, 98, 78, 0xd33a1e);
 
-    int hp = GameplayLogic::visibleHeartCount(3, 3);
+    int hp = m_pPlayer
+        ? GameplayLogic::visibleHeartCount(m_pPlayer->getHealth(), m_pPlayer->getMaxHealth())
+        : 0;
     for (int i = 0; i < 3; ++i)
     {
         if (m_imgHudHeart.exists() && i < hp)
@@ -244,12 +246,11 @@ void PlayingState::drawHUD(Scykc5Engine* engine)
     for (int i = 0; i < (int)m_pEnemies.size(); i++)
         if (m_pEnemies[i] && m_pEnemies[i]->isAlive()) alive++;
     int total = (int)m_pEnemies.size();
-    int defeated = total - alive;
     if (m_imgHudEnemy.exists())
         m_imgHudEnemy.render(engine->getForegroundSurface(), 508, 208, 527, 552, 1115, 26, 48, 50);
     else
         drawSkull(engine, 1115, 25);
-    snprintf(buf, sizeof(buf), "%d / %d", defeated, total);
+    snprintf(buf, sizeof(buf), "%d / %d", alive, total);
     engine->drawForegroundString(1170, 34, buf, 0xb8b8b8, hudFont);
 }
 
@@ -298,6 +299,7 @@ int PlayingState::setupObjects(Scykc5Engine* engine)
         {
             m_pPlayer->setBombCount(m_loadedSnapshot.playerBombCount);
             m_pPlayer->setBombRange(m_loadedSnapshot.playerBombRange);
+            m_pPlayer->setHealth(m_loadedSnapshot.playerHealth);
             m_pPlayer->restoreState(
                 m_loadedSnapshot.playerScreenX,
                 m_loadedSnapshot.playerScreenY,
@@ -319,6 +321,8 @@ int PlayingState::setupObjects(Scykc5Engine* engine)
                 m_loadedSnapshot.enemies[i].moving);
             if (!m_loadedSnapshot.enemies[i].alive)
                 e->die();
+            else
+                e->setHealth(m_loadedSnapshot.enemies[i].health);
         }
     }
 
@@ -349,6 +353,7 @@ void PlayingState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
             snap.playerMoving      = m_pPlayer->isMoving();
             snap.playerBombCount   = m_pPlayer->getBombCount();
             snap.playerBombRange   = m_pPlayer->getBombRange();
+            snap.playerHealth      = m_pPlayer->getHealth();
         }
 
         for (int y = 0; y < ROWS; y++)
@@ -371,6 +376,7 @@ void PlayingState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
             snap.enemies[i].screenY = e->getDrawingRegionTop();
             snap.enemies[i].moving = e->isInterpolating();
             snap.enemies[i].alive = e->isAlive();
+            snap.enemies[i].health = e->getHealth();
         }
         snap.score = engine->getScore();
         snap.startTimeOffset = engine->getModifiedTime() - m_iStartTime;
@@ -525,8 +531,8 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
     for (int i = 0; i < (int)blastTiles.size(); ++i)
         blast.push_back(GridPos{blastTiles[i].x, blastTiles[i].y});
 
-    // Kill any enemies in blast tiles
-    std::vector<Enemy*> toKill;
+    // Damage any enemies in blast tiles
+    std::vector<Enemy*> toRemove;
     for (int i = 0; i < (int)m_pEnemies.size(); i++)
     {
         Enemy* e = m_pEnemies[i];
@@ -540,13 +546,15 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
                 COLS,
                 ROWS))
         {
-            toKill.push_back(e);
+            e->takeDamage(engine->getModifiedTime());
+            if (e->getHealth() <= 0)
+                toRemove.push_back(e);
         }
     }
-    for (int i = 0; i < (int)toKill.size(); i++)
-        killEnemy(engine, toKill[i]);
+    for (int i = 0; i < (int)toRemove.size(); i++)
+        killEnemy(engine, toRemove[i]);
 
-    // Check if player's anchor tile is in blast
+    // Damage player if their anchor tile is in blast
     if (m_pPlayer)
     {
         int ptx = m_pPlayer->getTileX();
@@ -555,7 +563,9 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
         {
             if (blast[i].x == ptx && blast[i].y == pty)
             {
-                m_bPendingLose = true;
+                m_pPlayer->takeDamage(engine->getModifiedTime());
+                if (!m_pPlayer->isAlive())
+                    m_bPendingLose = true;
                 break;
             }
         }
@@ -609,7 +619,9 @@ void PlayingState::checkPlayerEnemyCollision(Scykc5Engine* engine)
         float dist = std::sqrt((float)(dx*dx + dy*dy));
         if (dist < threshold)
         {
-            m_bPendingLose = true;
+            m_pPlayer->takeDamage(engine->getModifiedTime());
+            if (!m_pPlayer->isAlive())
+                m_bPendingLose = true;
             return;
         }
     }
@@ -619,13 +631,15 @@ void PlayingState::killEnemy(Scykc5Engine* engine, Enemy* e)
 {
     engine->addScore(500);  // 500 points per enemy killed
     e->die();
-    engine->removeDisplayableObject(e);
     engine->drawableObjectsChanged();
-    m_pEnemies.erase(std::remove(m_pEnemies.begin(), m_pEnemies.end(), e), m_pEnemies.end());
-    delete e;
 
-    // Win condition: all enemies dead — defer so we don't destroy state mid-loop
-    if (m_pEnemies.empty())
+    // Win condition: all enemies dead — defer so we don't destroy state mid-loop.
+    // Keep defeated enemies in m_pEnemies so HUD and save/load can preserve 0/3.
+    bool anyAlive = false;
+    for (int i = 0; i < (int)m_pEnemies.size(); ++i)
+        if (m_pEnemies[i] && m_pEnemies[i]->isAlive())
+            anyAlive = true;
+    if (!anyAlive)
         m_bPendingWin = true;
 }
 

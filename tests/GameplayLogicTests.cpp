@@ -63,6 +63,18 @@ namespace
         expect(GameplayLogic::visibleHeartCount(9, 3) == 3, "HP above max should cap at max hearts");
     }
 
+    void testDamageAndFlashHelpers()
+    {
+        expect(GameplayLogic::healthAfterDamage(3, 1) == 2, "one damage should remove one health");
+        expect(GameplayLogic::healthAfterDamage(1, 2) == 0, "damage should not make health negative");
+        expect(GameplayLogic::shouldDrawDuringHitFlash(1000, 1600, 120),
+               "actor should draw on the first flash interval");
+        expect(!GameplayLogic::shouldDrawDuringHitFlash(1120, 1600, 120),
+               "actor should hide on the second flash interval");
+        expect(GameplayLogic::shouldDrawDuringHitFlash(1700, 1600, 120),
+               "actor should draw after flash window ends");
+    }
+
     void testManhattanDistance()
     {
         expect(GameplayLogic::manhattanDistance(GridPos{1, 2}, GridPos{5, 0}) == 6,
@@ -140,6 +152,7 @@ int main()
     testTileTopLeftUsesRequestedTile();
     testClockFormatting();
     testVisibleHeartCountClamps();
+    testDamageAndFlashHelpers();
     testManhattanDistance();
     testTacticalHoldOnlyWhenSafeAndStill();
     testDenseLevelShapeAndSpawnSafety();

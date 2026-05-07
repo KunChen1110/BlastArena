@@ -23,6 +23,7 @@ struct GameSnapshot
     bool playerMoving;
     int playerBombCount;
     int playerBombRange;
+    int playerHealth;
 
     int tiles[18 * 10];   // full tile map
 
@@ -38,6 +39,7 @@ struct GameSnapshot
         int  screenY;
         bool moving;
         bool alive;
+        int  health;
     } enemies[3];
 
     int score;
@@ -50,7 +52,7 @@ struct GameSnapshot
 class SaveManager
 {
 public:
-    static const int SNAPSHOT_VERSION = 3;
+    static const int SNAPSHOT_VERSION = 4;
     // ── High scores (text format) ──────────────────────────────────────────
     static bool saveHighScores(const std::string& path,
                                const std::vector<ScoreEntry>& scores);

@@ -27,6 +27,11 @@ public:
 
     int getBombCount() const { return m_bombCount; }
     int getBombRange() const { return m_bombRange; }
+    int getHealth() const { return m_iHealth; }
+    int getMaxHealth() const { return MAX_HEALTH; }
+    bool isAlive() const { return m_iHealth > 0; }
+    bool takeDamage(int iCurrentTime, int amount = 1);
+    void setHealth(int health) { m_iHealth = GameplayLogic::visibleHeartCount(health, MAX_HEALTH); }
     void addBomb();
     void addSpeed();
     void addPower();
@@ -60,6 +65,12 @@ private:
 
     int m_bombCount = 1;
     int m_bombRange = 1;
+    static const int MAX_HEALTH = 3;
+    static const int HIT_INVULN_MS = 1200;
+    static const int HIT_FLASH_MS = 120;
+    int m_iHealth = MAX_HEALTH;
+    int m_iInvulnerableUntil = 0;
+    int m_iFlashUntil = 0;
     bool m_bBombKeyWasDown = false;
 
     bool m_bArrowDown[4] = { false, false, false, false };

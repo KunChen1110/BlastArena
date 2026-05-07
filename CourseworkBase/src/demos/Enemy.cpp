@@ -43,6 +43,9 @@ Enemy::~Enemy()
 void Enemy::virtDraw()
 {
     if (!isVisible() || !m_bAlive) return;
+    if (!GameplayLogic::shouldDrawDuringHitFlash(
+            m_pEngine->getModifiedTime(), m_iFlashUntil, HIT_FLASH_MS))
+        return;
 
     if (m_spriteSheet.isLoaded())
     {
@@ -272,13 +275,34 @@ void Enemy::restoreState(int tileX, int tileY, int targetTileX, int targetTileY,
     m_iCurrentScreenX = screenX;
     m_iCurrentScreenY = screenY;
     m_bMoving = moving && (tileX != targetTileX || tileY != targetTileY);
+    if (m_bAlive && m_iHealth <= 0)
+        m_iHealth = MAX_HEALTH;
 }
 
 void Enemy::die()
 {
     m_bAlive = false;
+    m_iHealth = 0;
     setVisible(false);
     redrawDisplay();
+}
+
+bool Enemy::takeDamage(int iCurrentTime, int amount)
+{
+    if (!m_bAlive || m_iHealth <= 0) return false;
+    if (iCurrentTime < m_iInvulnerableUntil) return false;
+    m_iHealth = GameplayLogic::healthAfterDamage(m_iHealth, amount);
+    m_iInvulnerableUntil = iCurrentTime + HIT_INVULN_MS;
+    m_iFlashUntil = iCurrentTime + HIT_INVULN_MS;
+    redrawDisplay();
+    return true;
+}
+
+void Enemy::setHealth(int health)
+{
+    m_iHealth = GameplayLogic::visibleHeartCount(health, MAX_HEALTH);
+    if (m_iHealth <= 0)
+        die();
 }
 
 bool Enemy::canPlaceBomb(int iCurrentTime) const

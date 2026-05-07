@@ -169,3 +169,20 @@ int GameplayLogic::visibleHeartCount(int currentHp, int maxHp)
         maxHp = 0;
     return clampInt(currentHp, 0, maxHp);
 }
+
+int GameplayLogic::healthAfterDamage(int currentHp, int damage)
+{
+    if (damage < 0)
+        damage = 0;
+    return std::max(0, currentHp - damage);
+}
+
+bool GameplayLogic::shouldDrawDuringHitFlash(int currentTime, int flashUntilTime, int flashIntervalMs)
+{
+    if (currentTime >= flashUntilTime)
+        return true;
+    if (flashIntervalMs <= 0)
+        return true;
+    int interval = currentTime / flashIntervalMs;
+    return (interval % 2) == 0;
+}

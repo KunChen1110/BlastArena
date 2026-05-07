@@ -34,7 +34,4 @@ private:
     Type m_type;
 
     AlphaImage m_oImage;
-    int  m_iLastPulseTime;
-    bool m_bPulseOn;
-    static const int PULSE_MS = 300;
 };

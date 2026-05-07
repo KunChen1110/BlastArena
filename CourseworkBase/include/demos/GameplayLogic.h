@@ -75,4 +75,6 @@ namespace GameplayLogic
 
     std::string formatClock(int totalSeconds);
     int visibleHeartCount(int currentHp, int maxHp);
+    int healthAfterDamage(int currentHp, int damage);
+    bool shouldDrawDuringHitFlash(int currentTime, int flashUntilTime, int flashIntervalMs);
 }

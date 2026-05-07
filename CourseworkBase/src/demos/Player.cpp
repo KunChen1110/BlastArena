@@ -23,6 +23,9 @@ Player::Player(Scykc5Engine* pEngine, Scykc5TileManager* pTiles)
 void Player::virtDraw()
 {
     if (!isVisible()) return;
+    if (!GameplayLogic::shouldDrawDuringHitFlash(
+            m_pEngine->getModifiedTime(), m_iFlashUntil, HIT_FLASH_MS))
+        return;
 
     if (m_spriteSheet.isLoaded())
     {
@@ -51,9 +54,23 @@ void Player::resetToStart()
     m_iCurrentScreenX = (int)m_fDrawX;
     m_iCurrentScreenY = (int)m_fDrawY;
     m_bMoving = false;
+    m_iHealth = MAX_HEALTH;
+    m_iInvulnerableUntil = 0;
+    m_iFlashUntil = 0;
     m_exemptBombs.clear();
     refreshAnchorTile(0);
     redrawDisplay();
+}
+
+bool Player::takeDamage(int iCurrentTime, int amount)
+{
+    if (m_iHealth <= 0) return false;
+    if (iCurrentTime < m_iInvulnerableUntil) return false;
+    m_iHealth = GameplayLogic::healthAfterDamage(m_iHealth, amount);
+    m_iInvulnerableUntil = iCurrentTime + HIT_INVULN_MS;
+    m_iFlashUntil = iCurrentTime + HIT_INVULN_MS;
+    redrawDisplay();
+    return true;
 }
 
 void Player::setMousePosition(int iScreenX, int iScreenY)

@@ -32,8 +32,12 @@ public:
     int  getLastTileY() const { return m_lastTileY; }
     int  getLastMoveTime() const { return m_lastMoveTime; }
     bool isAlive() const { return m_bAlive; }
+    int  getHealth() const { return m_iHealth; }
+    int  getMaxHealth() const { return MAX_HEALTH; }
     bool isInterpolating() const { return m_bMoving; }
     void die();
+    bool takeDamage(int iCurrentTime, int amount = 1);
+    void setHealth(int health);
     void restoreState(int tileX, int tileY, int targetTileX, int targetTileY, int screenX, int screenY, bool moving);
     void addExemptBomb(int tileX, int tileY);
 
@@ -116,6 +120,12 @@ protected:
     int m_lastTileX, m_lastTileY;
     int m_lastMoveTime;
     bool m_bAlive;
+    static const int MAX_HEALTH = 3;
+    static const int HIT_INVULN_MS = 1200;
+    static const int HIT_FLASH_MS = 120;
+    int m_iHealth = MAX_HEALTH;
+    int m_iInvulnerableUntil = 0;
+    int m_iFlashUntil = 0;
 
     // Bomb stats
     int m_iBombCooldownMs = 3000;
