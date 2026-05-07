@@ -43,6 +43,12 @@ namespace
                "blast should hit rect when any occupied tile overlaps");
     }
 
+    void testTileTopLeftUsesRequestedTile()
+    {
+        GridPos pos = GameplayLogic::tileTopLeft(4, 3, 20, 100, 70);
+        expect(pos.x == 300 && pos.y == 310, "tile top-left should use the requested tile coordinate");
+    }
+
     void testClockFormatting()
     {
         expect(GameplayLogic::formatClock(0) == "00:00", "zero seconds should format as 00:00");
@@ -63,6 +69,7 @@ int main()
     testNearestTileUsesMovementBias();
     testOccupiedTilesIncludePartialOverlap();
     testBlastHitsAnyOccupiedTile();
+    testTileTopLeftUsesRequestedTile();
     testClockFormatting();
     testVisibleHeartCountClamps();
     std::cout << "GameplayLogicTests passed" << std::endl;

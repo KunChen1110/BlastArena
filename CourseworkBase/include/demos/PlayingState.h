@@ -39,7 +39,7 @@ public:
     bool tileBlocksPlayer(int tileX, int tileY) const;
 
     // Bomb info for AI queries (BombInfo defined in Enemy.h)
-    std::vector<BombInfo> getActiveBombInfo() const;
+    std::vector<BombInfo> getActiveBombInfo(int iCurrentTime) const;
 
     // Accessors
     Scykc5TileManager* getTileManager() { return &m_oTiles; }

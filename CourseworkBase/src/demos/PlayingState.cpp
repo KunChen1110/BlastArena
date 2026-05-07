@@ -783,7 +783,7 @@ void PlayingState::checkEnemyPowerUpCollection(Scykc5Engine* engine)
     }
 }
 
-std::vector<BombInfo> PlayingState::getActiveBombInfo() const
+std::vector<BombInfo> PlayingState::getActiveBombInfo(int iCurrentTime) const
 {
     std::vector<BombInfo> result;
     for (int i = 0; i < (int)m_pActiveBombs.size(); i++)
@@ -795,6 +795,7 @@ std::vector<BombInfo> PlayingState::getActiveBombInfo() const
             info.x = b->getTileX();
             info.y = b->getTileY();
             info.range = b->getRange();
+            info.remainingMs = b->getRemainingFuseMs(iCurrentTime);
             result.push_back(info);
         }
     }

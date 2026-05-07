@@ -11,7 +11,7 @@ class Scykc5TileManager;
 class Player;
 
 // Lightweight bomb info for AI danger queries
-struct BombInfo { int x, y, range; };
+struct BombInfo { int x, y, range, remainingMs; };
 
 class Enemy : public DisplayableObject
 {

@@ -16,7 +16,9 @@ public:
     int  getTileX()   const { return m_tileX; }
     int  getTileY()   const { return m_tileY; }
     int  getRange()   const { return m_range; }
+    int  getRemainingFuseMs(int iCurrentTime) const;
     void forceFinish()      { setVisible(false); m_finished = true; }
+    static const int FUSE_MS = 2500;
 
 private:
     void changeTileToScreen();
@@ -32,7 +34,6 @@ private:
     int m_iLastFrameTime = 0;
     static const int FRAME_MS = 200;
 
-    static const int BOMB_FUSE_MS = 2500;
     int  m_placeTime = 0;
     bool m_finished  = false;
 };

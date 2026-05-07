@@ -37,6 +37,19 @@ GridPos GameplayLogic::nearestTileForCentre(
     return out;
 }
 
+GridPos GameplayLogic::tileTopLeft(
+    int tileX,
+    int tileY,
+    int roomLeft,
+    int roomTop,
+    int tileSize)
+{
+    GridPos out;
+    out.x = roomLeft + tileX * tileSize;
+    out.y = roomTop + tileY * tileSize;
+    return out;
+}
+
 std::vector<GridPos> GameplayLogic::occupiedTiles(
     const PixelRect& rect,
     int roomLeft,

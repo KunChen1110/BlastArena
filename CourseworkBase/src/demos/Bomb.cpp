@@ -62,7 +62,7 @@ void Bomb::virtDoUpdate(int iCurrentTime)
 {
     if (m_finished) return;
 
-    if (iCurrentTime - m_placeTime >= BOMB_FUSE_MS)
+    if (iCurrentTime - m_placeTime >= FUSE_MS)
     {
         m_pEngine->explodeAt(m_tileX, m_tileY, m_range);
         setVisible(false);
@@ -76,4 +76,10 @@ void Bomb::virtDoUpdate(int iCurrentTime)
         m_iLastFrameTime = iCurrentTime;
         redrawDisplay();
     }
+}
+
+int Bomb::getRemainingFuseMs(int iCurrentTime) const
+{
+    int remaining = FUSE_MS - (iCurrentTime - m_placeTime);
+    return remaining > 0 ? remaining : 0;
 }

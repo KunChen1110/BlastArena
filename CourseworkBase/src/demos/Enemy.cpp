@@ -4,6 +4,7 @@
 #include "Scykc5TileManager.h"
 #include "PlayingState.h"
 #include "Player.h"
+#include "Bomb.h"
 #include <queue>
 #include <map>
 #include <algorithm>
@@ -125,9 +126,14 @@ float Enemy::getHeatValue(int tx, int ty, const std::vector<BombInfo>& bombs) co
         int bx = bombs[i].x;
         int by = bombs[i].y;
         int range = bombs[i].range;
+        int remainingMs = bombs[i].remainingMs;
+        float urgency = remainingMs > 0
+            ? ((float)Bomb::FUSE_MS - (float)remainingMs) / (float)Bomb::FUSE_MS
+            : 1.0f;
+        if (urgency < 0.15f) urgency = 0.15f;
 
         // Standing on the bomb itself
-        if (tx == bx && ty == by) { score += 100.0f; continue; }
+        if (tx == bx && ty == by) { score += 100.0f * urgency; continue; }
 
         // Same column — check vertical blast
         if (tx == bx && std::abs(ty - by) <= range)
@@ -139,7 +145,7 @@ float Enemy::getHeatValue(int tx, int ty, const std::vector<BombInfo>& bombs) co
                 int val = m_pTiles->getMapValue(bx, cy);
                 if (val == Scykc5TileManager::wall || val == Scykc5TileManager::stone || val == Scykc5TileManager::fence) { clear = false; break; }
             }
-            if (clear) score += 80.0f;
+            if (clear) score += 80.0f * urgency;
         }
 
         // Same row — check horizontal blast
@@ -152,7 +158,7 @@ float Enemy::getHeatValue(int tx, int ty, const std::vector<BombInfo>& bombs) co
                 int val = m_pTiles->getMapValue(cx, by);
                 if (val == Scykc5TileManager::wall || val == Scykc5TileManager::stone || val == Scykc5TileManager::fence) { clear = false; break; }
             }
-            if (clear) score += 80.0f;
+            if (clear) score += 80.0f * urgency;
         }
     }
 
@@ -170,8 +176,14 @@ float Enemy::getHeatValue(int tx, int ty, const std::vector<BombInfo>& bombs) co
 
 void Enemy::changeTileToScreen()
 {
-    m_fTargetX = (float)m_pTiles->getScreenXForTileX(m_tileX);
-    m_fTargetY = (float)m_pTiles->getScreenYForTileY(m_tileY);
+    GridPos target = GameplayLogic::tileTopLeft(
+        m_targetTileX,
+        m_targetTileY,
+        m_pTiles->getScreenXForTileX(0),
+        m_pTiles->getScreenYForTileY(0),
+        Scykc5TileManager::TILE_SIZE);
+    m_fTargetX = (float)target.x;
+    m_fTargetY = (float)target.y;
     m_iCurrentScreenX = (int)m_fDrawX;
     m_iCurrentScreenY = (int)m_fDrawY;
 }
@@ -300,7 +312,10 @@ bool Enemy::isPlayerInBombRange() const
     while (cx != px || cy != py)
     {
         int val = m_pTiles->getMapValue(cx, cy);
-        if (val == 1 || val == 2) return false;
+        if (val == Scykc5TileManager::wall
+            || val == Scykc5TileManager::stone
+            || val == Scykc5TileManager::fence)
+            return false;
         cx += dx;
         cy += dy;
     }
@@ -342,7 +357,7 @@ std::vector<BombInfo> Enemy::fetchBombs() const
 {
     PlayingState* ps = m_pEngine->getPlayingState();
     if (!ps) return std::vector<BombInfo>();
-    return ps->getActiveBombInfo();
+    return ps->getActiveBombInfo(m_pEngine->getModifiedTime());
 }
 
 // Helper: check if tile (tx,ty) is in the blast zone of any bomb in the list
@@ -409,24 +424,25 @@ std::pair<int,int> Enemy::findSafeTile() const
     std::vector<BombInfo> bombs = fetchBombs();
     float currentHeat = getHeatValue(m_tileX, m_tileY, bombs);
 
-    // Greedy: try the lowest-heat adjacent tile first (like reference AI)
-    float bestHeat = currentHeat;
-    int bestX = -1, bestY = -1;
+    // Greedy: prefer an immediately safe adjacent tile with the lowest heat.
+    float bestSafeHeat = 999.0f;
+    int bestSafeX = -1, bestSafeY = -1;
     for (int d = 0; d < 4; d++)
     {
         int nx = m_tileX + ddx[d];
         int ny = m_tileY + ddy[d];
         if (!isTileWalkableForEnemy(nx, ny)) continue;
+        if (isTileDangerous(nx, ny, bombs)) continue;
         float h = getHeatValue(nx, ny, bombs);
-        if (h < bestHeat)
+        if (h < bestSafeHeat)
         {
-            bestHeat = h;
-            bestX = nx;
-            bestY = ny;
+            bestSafeHeat = h;
+            bestSafeX = nx;
+            bestSafeY = ny;
         }
     }
-    if (bestX >= 0)
-        return std::make_pair(bestX, bestY);
+    if (bestSafeX >= 0)
+        return std::make_pair(bestSafeX, bestSafeY);
 
     // Fallback: BFS to find any safe tile reachable from here
     std::queue<Pos> q;
@@ -466,7 +482,25 @@ std::pair<int,int> Enemy::findSafeTile() const
         }
     }
 
-    return std::make_pair(-1, -1);
+    // No fully safe route was found. As a last resort, move to the least-bad
+    // adjacent tile instead of choosing a dangerous tile before BFS has run.
+    float fallbackHeat = currentHeat;
+    int fallbackX = -1, fallbackY = -1;
+    for (int d = 0; d < 4; d++)
+    {
+        int nx = m_tileX + ddx[d];
+        int ny = m_tileY + ddy[d];
+        if (!isTileWalkableForEnemy(nx, ny)) continue;
+        float h = getHeatValue(nx, ny, bombs);
+        if (h < fallbackHeat)
+        {
+            fallbackHeat = h;
+            fallbackX = nx;
+            fallbackY = ny;
+        }
+    }
+
+    return std::make_pair(fallbackX, fallbackY);
 }
 
 // Pre-check: if we place a bomb here, can we reach a safe tile within
@@ -483,6 +517,7 @@ bool Enemy::hasSafeEscape() const
     myBomb.x = m_tileX;
     myBomb.y = m_tileY;
     myBomb.range = m_iBombRange;
+    myBomb.remainingMs = Bomb::FUSE_MS;
     bombs.push_back(myBomb);
 
     // How many tiles can we move within the bomb fuse time.

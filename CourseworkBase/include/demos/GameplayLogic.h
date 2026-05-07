@@ -40,6 +40,13 @@ namespace GameplayLogic
         int rows,
         MovementBias bias = {0, 0});
 
+    GridPos tileTopLeft(
+        int tileX,
+        int tileY,
+        int roomLeft,
+        int roomTop,
+        int tileSize);
+
     std::vector<GridPos> occupiedTiles(
         const PixelRect& rect,
         int roomLeft,
