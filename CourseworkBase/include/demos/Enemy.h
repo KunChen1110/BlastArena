@@ -93,6 +93,9 @@ protected:
     bool isPlayerInBombRange() const;
     // Find adjacent fence tile that blocks the BFS path to the player
     std::pair<int,int> findFenceBlockingPath() const;
+    // Find the next reachable tile toward a position where a fence can be bombed.
+    // Returns current tile if already adjacent to a fence, or {-1,-1} if none.
+    std::pair<int,int> findStepTowardNearestBombableFence() const;
 
     float m_fDrawX = 0.0f;
     float m_fDrawY = 0.0f;

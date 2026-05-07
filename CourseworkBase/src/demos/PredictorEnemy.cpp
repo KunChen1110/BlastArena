@@ -62,7 +62,26 @@ void PredictorEnemy::virtDoUpdate(int iCurrentTime)
     if (shouldHoldTacticalPosition(iCurrentTime))
         return;
 
-    // Priority 3: CLEAR PATH — bomb fence that blocks path (only if we can escape)
+    // Priority 3: BREAK OUT — first reach a cell where a fence can be bombed.
+    std::pair<int,int> fenceStep = findStepTowardNearestBombableFence();
+    if (fenceStep.first == m_tileX && fenceStep.second == m_tileY)
+    {
+        if (canPlaceBomb(iCurrentTime) && hasSafeEscape())
+        {
+            requestPlaceBomb(iCurrentTime);
+            std::pair<int,int> safe = findSafeTile();
+            if (safe.first >= 0)
+                moveToTile(safe.first, safe.second, iCurrentTime);
+            return;
+        }
+    }
+    else if (fenceStep.first >= 0 && isSafeToMoveTo(fenceStep.first, fenceStep.second))
+    {
+        moveToTile(fenceStep.first, fenceStep.second, iCurrentTime);
+        return;
+    }
+
+    // Priority 4: CLEAR PATH — bomb fence that blocks path (only if we can escape)
     if (canPlaceBomb(iCurrentTime))
     {
         std::pair<int,int> fenceDir = findFenceBlockingPath();
@@ -76,7 +95,7 @@ void PredictorEnemy::virtDoUpdate(int iCurrentTime)
         }
     }
 
-    // Priority 4: INTERCEPT — predict where the player is heading (danger-aware)
+    // Priority 5: INTERCEPT — predict where the player is heading (danger-aware)
     std::vector<std::pair<int,int>> directPath = computeBFSPath(m_tileX, m_tileY, pX, pY, true);
     if (directPath.size() < 2)
         directPath = computeBFSPath(m_tileX, m_tileY, pX, pY, false);

@@ -358,6 +358,63 @@ std::pair<int,int> Enemy::findFenceBlockingPath() const
     return std::make_pair(0, 0);
 }
 
+std::pair<int,int> Enemy::findStepTowardNearestBombableFence() const
+{
+    typedef std::pair<int,int> Pos;
+    const int dx[4] = {1, -1, 0, 0};
+    const int dy[4] = {0, 0, 1, -1};
+
+    auto hasAdjacentFence = [&](int x, int y) -> bool
+    {
+        for (int d = 0; d < 4; ++d)
+        {
+            int nx = x + dx[d];
+            int ny = y + dy[d];
+            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+            if (m_pTiles->getMapValue(nx, ny) == Scykc5TileManager::fence)
+                return true;
+        }
+        return false;
+    };
+
+    if (hasAdjacentFence(m_tileX, m_tileY))
+        return std::make_pair(m_tileX, m_tileY);
+
+    std::queue<Pos> q;
+    std::map<Pos, Pos> pred;
+    Pos start = std::make_pair(m_tileX, m_tileY);
+    pred[start] = std::make_pair(-1, -1);
+    q.push(start);
+
+    while (!q.empty())
+    {
+        Pos cur = q.front();
+        q.pop();
+
+        if (cur != start && hasAdjacentFence(cur.first, cur.second))
+        {
+            Pos step = cur;
+            while (pred[step] != start)
+                step = pred[step];
+            return step;
+        }
+
+        for (int d = 0; d < 4; ++d)
+        {
+            int nx = cur.first + dx[d];
+            int ny = cur.second + dy[d];
+            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+            if (!isTileWalkableForEnemy(nx, ny)) continue;
+            Pos next = std::make_pair(nx, ny);
+            if (pred.count(next)) continue;
+            pred[next] = cur;
+            q.push(next);
+        }
+    }
+
+    return std::make_pair(-1, -1);
+}
+
 // Fetch active bomb data from the engine
 std::vector<BombInfo> Enemy::fetchBombs() const
 {

@@ -31,12 +31,17 @@ classes and maps the same ideas into simpler rules.
    pressure. `ChaserEnemy` directly follows the player by BFS. `PredictorEnemy`
    targets projected side cells to create an intercept/flank pattern.
 
-4. Maps still matter.
+4. Enemies can move toward bombable walls.
+   If no direct path exists, an enemy should not pace in a small open pocket.
+   It searches reachable cells for the nearest position adjacent to a fence,
+   moves there, and bombs the fence if it has a safe escape.
+
+5. Maps still matter.
    Bomberman AI reads better on maps with many destructible blocks and short
    corridors. Open maps make all shortest-path enemies eventually form a train,
    even with different personalities.
 
-5. The default map is intentionally dense.
+6. The default map is intentionally dense.
    `PlayingState::LEVEL` uses fixed stone pillars plus many destructible fences.
    Each spawn has a small clear zone, but most routes require bombing through
    blocks. This makes path choice, bomb timing, and enemy role differences more

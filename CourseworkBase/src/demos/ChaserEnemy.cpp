@@ -50,7 +50,27 @@ void ChaserEnemy::virtDoUpdate(int iCurrentTime)
     if (shouldHoldTacticalPosition(iCurrentTime))
         return;
 
-    // Priority 3: CLEAR PATH — bomb fence that blocks path (only if we can escape)
+    // Priority 3: BREAK OUT — move to a reachable bomb spot beside a fence,
+    // then bomb it. This prevents corner spawns from pacing forever.
+    std::pair<int,int> fenceStep = findStepTowardNearestBombableFence();
+    if (fenceStep.first == m_tileX && fenceStep.second == m_tileY)
+    {
+        if (canPlaceBomb(iCurrentTime) && hasSafeEscape())
+        {
+            requestPlaceBomb(iCurrentTime);
+            std::pair<int,int> safe = findSafeTile();
+            if (safe.first >= 0)
+                moveToTile(safe.first, safe.second, iCurrentTime);
+            return;
+        }
+    }
+    else if (fenceStep.first >= 0 && isSafeToMoveTo(fenceStep.first, fenceStep.second))
+    {
+        moveToTile(fenceStep.first, fenceStep.second, iCurrentTime);
+        return;
+    }
+
+    // Priority 4: CLEAR PATH — bomb fence that blocks path (only if we can escape)
     if (canPlaceBomb(iCurrentTime))
     {
         std::pair<int,int> fenceDir = findFenceBlockingPath();
@@ -64,7 +84,7 @@ void ChaserEnemy::virtDoUpdate(int iCurrentTime)
         }
     }
 
-    // Priority 4: CHASE — BFS toward player (danger-aware, recompute each step)
+    // Priority 5: CHASE — BFS toward player (danger-aware, recompute each step)
     // Always recompute with danger avoidance since bomb positions change constantly
     m_cachedPath = computeBFSPath(m_tileX, m_tileY, pX, pY, true);
     // Fallback to unsafe path if no safe route

@@ -50,7 +50,27 @@ void RandomEnemy::virtDoUpdate(int iCurrentTime)
     if (shouldHoldTacticalPosition(iCurrentTime))
         return;
 
-    // Priority 3: CLEAR PATH — bomb fence if it blocks path to player (only if we can escape)
+    // Priority 3: BREAK OUT — random enemies can still open nearby walls,
+    // but they do not use this as a full-map chase objective.
+    std::pair<int,int> fenceStep = findStepTowardNearestBombableFence();
+    if (fenceStep.first == m_tileX && fenceStep.second == m_tileY)
+    {
+        if (canPlaceBomb(iCurrentTime) && hasSafeEscape())
+        {
+            requestPlaceBomb(iCurrentTime);
+            std::pair<int,int> safe = findSafeTile();
+            if (safe.first >= 0)
+                moveToTile(safe.first, safe.second, iCurrentTime);
+            return;
+        }
+    }
+    else if (distanceToPlayer > 5 && fenceStep.first >= 0 && isSafeToMoveTo(fenceStep.first, fenceStep.second))
+    {
+        moveToTile(fenceStep.first, fenceStep.second, iCurrentTime);
+        return;
+    }
+
+    // Priority 4: CLEAR PATH — bomb fence if it blocks path to player (only if we can escape)
     if (canPlaceBomb(iCurrentTime) && distanceToPlayer <= 7)
     {
         std::pair<int,int> fenceDir = findFenceBlockingPath();
@@ -64,7 +84,7 @@ void RandomEnemy::virtDoUpdate(int iCurrentTime)
         }
     }
 
-    // Priority 4: WANDER unless the player is close. This keeps the "random"
+    // Priority 5: WANDER unless the player is close. This keeps the "random"
     // enemy from collapsing into the same pursuit line as the smarter enemies.
     if (distanceToPlayer > 5)
     {
@@ -95,7 +115,7 @@ void RandomEnemy::virtDoUpdate(int iCurrentTime)
         }
     }
 
-    // Priority 5: CHASE — BFS path to player (avoid bomb blast zones)
+    // Priority 6: CHASE — BFS path to player (avoid bomb blast zones)
     std::vector<std::pair<int,int>> path = computeBFSPath(m_tileX, m_tileY, pX, pY, true);
     // Fallback to unsafe path if no safe route exists
     if (path.size() < 2)
