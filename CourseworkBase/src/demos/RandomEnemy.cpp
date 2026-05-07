@@ -24,6 +24,7 @@ void RandomEnemy::virtDoUpdate(int iCurrentTime)
 
     int pX = m_pPlayer->getTileX();
     int pY = m_pPlayer->getTileY();
+    int distanceToPlayer = GameplayLogic::manhattanDistance(GridPos{m_tileX, m_tileY}, GridPos{pX, pY});
 
     // Priority 1: DODGE
     if (isInDangerZone())
@@ -46,8 +47,11 @@ void RandomEnemy::virtDoUpdate(int iCurrentTime)
         return;
     }
 
+    if (shouldHoldTacticalPosition(iCurrentTime))
+        return;
+
     // Priority 3: CLEAR PATH — bomb fence if it blocks path to player (only if we can escape)
-    if (canPlaceBomb(iCurrentTime))
+    if (canPlaceBomb(iCurrentTime) && distanceToPlayer <= 7)
     {
         std::pair<int,int> fenceDir = findFenceBlockingPath();
         if ((fenceDir.first != 0 || fenceDir.second != 0) && hasSafeEscape())
@@ -60,7 +64,38 @@ void RandomEnemy::virtDoUpdate(int iCurrentTime)
         }
     }
 
-    // Priority 4: CHASE — BFS path to player (avoid bomb blast zones)
+    // Priority 4: WANDER unless the player is close. This keeps the "random"
+    // enemy from collapsing into the same pursuit line as the smarter enemies.
+    if (distanceToPlayer > 5)
+    {
+        const int dx[4] = {1, -1, 0, 0};
+        const int dy[4] = {0, 0, 1, -1};
+        int startDir = rand() % 4;
+        int fallbackX = -1, fallbackY = -1;
+        for (int i = 0; i < 4; i++)
+        {
+            int d = (startDir + i) % 4;
+            int nx = m_tileX + dx[d];
+            int ny = m_tileY + dy[d];
+            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+            if (isTileWalkableForEnemy(nx, ny))
+            {
+                if (isSafeToMoveTo(nx, ny))
+                {
+                    moveToTile(nx, ny, iCurrentTime);
+                    return;
+                }
+                if (fallbackX < 0) { fallbackX = nx; fallbackY = ny; }
+            }
+        }
+        if (fallbackX >= 0)
+        {
+            moveToTile(fallbackX, fallbackY, iCurrentTime);
+            return;
+        }
+    }
+
+    // Priority 5: CHASE — BFS path to player (avoid bomb blast zones)
     std::vector<std::pair<int,int>> path = computeBFSPath(m_tileX, m_tileY, pX, pY, true);
     // Fallback to unsafe path if no safe route exists
     if (path.size() < 2)

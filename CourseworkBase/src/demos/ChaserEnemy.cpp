@@ -47,6 +47,9 @@ void ChaserEnemy::virtDoUpdate(int iCurrentTime)
         return;
     }
 
+    if (shouldHoldTacticalPosition(iCurrentTime))
+        return;
+
     // Priority 3: CLEAR PATH — bomb fence that blocks path (only if we can escape)
     if (canPlaceBomb(iCurrentTime))
     {

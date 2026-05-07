@@ -291,8 +291,14 @@ bool Enemy::canPlaceBomb(int iCurrentTime) const
 void Enemy::requestPlaceBomb(int iCurrentTime)
 {
     m_iLastBombTime = iCurrentTime;
+    m_iHoldUntilTime = std::max(m_iHoldUntilTime, iCurrentTime + Bomb::FUSE_MS + 250);
     m_pEngine->enemyPlaceBomb(m_tileX, m_tileY, m_iBombRange);
     addExemptBomb(m_tileX, m_tileY);
+}
+
+bool Enemy::shouldHoldTacticalPosition(int iCurrentTime) const
+{
+    return GameplayLogic::shouldHoldPosition(iCurrentTime, m_iHoldUntilTime, isInDangerZone(), m_bMoving);
 }
 
 bool Enemy::isPlayerInBombRange() const

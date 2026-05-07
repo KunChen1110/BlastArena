@@ -107,6 +107,16 @@ bool GameplayLogic::blastHitsRect(
     return false;
 }
 
+int GameplayLogic::manhattanDistance(GridPos a, GridPos b)
+{
+    return std::abs(a.x - b.x) + std::abs(a.y - b.y);
+}
+
+bool GameplayLogic::shouldHoldPosition(int currentTime, int holdUntilTime, bool inDanger, bool moving)
+{
+    return currentTime < holdUntilTime && !inDanger && !moving;
+}
+
 std::string GameplayLogic::formatClock(int totalSeconds)
 {
     if (totalSeconds < 0)

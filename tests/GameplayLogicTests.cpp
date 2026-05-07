@@ -62,6 +62,24 @@ namespace
         expect(GameplayLogic::visibleHeartCount(2, 3) == 2, "current HP should draw matching hearts");
         expect(GameplayLogic::visibleHeartCount(9, 3) == 3, "HP above max should cap at max hearts");
     }
+
+    void testManhattanDistance()
+    {
+        expect(GameplayLogic::manhattanDistance(GridPos{1, 2}, GridPos{5, 0}) == 6,
+               "manhattan distance should add horizontal and vertical distance");
+    }
+
+    void testTacticalHoldOnlyWhenSafeAndStill()
+    {
+        expect(GameplayLogic::shouldHoldPosition(1200, 2000, false, false),
+               "actor should hold while safe, still, and before hold expiry");
+        expect(!GameplayLogic::shouldHoldPosition(2200, 2000, false, false),
+               "actor should stop holding after hold expiry");
+        expect(!GameplayLogic::shouldHoldPosition(1200, 2000, true, false),
+               "actor should not hold when standing in danger");
+        expect(!GameplayLogic::shouldHoldPosition(1200, 2000, false, true),
+               "actor should not hold while moving to a target");
+    }
 }
 
 int main()
@@ -72,6 +90,8 @@ int main()
     testTileTopLeftUsesRequestedTile();
     testClockFormatting();
     testVisibleHeartCountClamps();
+    testManhattanDistance();
+    testTacticalHoldOnlyWhenSafeAndStill();
     std::cout << "GameplayLogicTests passed" << std::endl;
     return 0;
 }

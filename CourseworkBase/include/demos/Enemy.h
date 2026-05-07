@@ -86,6 +86,9 @@ protected:
     bool canPlaceBomb(int iCurrentTime) const;
     // Request engine to place bomb at current tile
     void requestPlaceBomb(int iCurrentTime);
+    // After placing a bomb, allow the actor to wait safely instead of
+    // immediately chasing back into its own blast route.
+    bool shouldHoldTacticalPosition(int iCurrentTime) const;
     // Check if player is on same row/col and within range with clear path
     bool isPlayerInBombRange() const;
     // Find adjacent fence tile that blocks the BFS path to the player
@@ -114,6 +117,7 @@ protected:
     // Bomb stats
     int m_iBombCooldownMs = 3000;
     int m_iLastBombTime   = -9999;
+    int m_iHoldUntilTime  = 0;
     int m_iBombRange      = 1;
     int m_iMaxBombs       = 1;
     std::vector<GridPos> m_exemptBombs;

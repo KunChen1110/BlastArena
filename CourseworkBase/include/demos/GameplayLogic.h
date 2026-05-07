@@ -64,6 +64,9 @@ namespace GameplayLogic
         int cols,
         int rows);
 
+    int manhattanDistance(GridPos a, GridPos b);
+    bool shouldHoldPosition(int currentTime, int holdUntilTime, bool inDanger, bool moving);
+
     std::string formatClock(int totalSeconds);
     int visibleHeartCount(int currentHp, int maxHp);
 }

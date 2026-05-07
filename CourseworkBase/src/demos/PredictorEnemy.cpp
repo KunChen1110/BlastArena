@@ -59,6 +59,9 @@ void PredictorEnemy::virtDoUpdate(int iCurrentTime)
         return;
     }
 
+    if (shouldHoldTacticalPosition(iCurrentTime))
+        return;
+
     // Priority 3: CLEAR PATH — bomb fence that blocks path (only if we can escape)
     if (canPlaceBomb(iCurrentTime))
     {
@@ -86,14 +89,40 @@ void PredictorEnemy::virtDoUpdate(int iCurrentTime)
     projX = std::max(0, std::min(projX, COLS - 1));
     projY = std::max(0, std::min(projY, ROWS - 1));
 
-    // Try intercept path first (danger-aware), fall back to direct chase
-    std::vector<std::pair<int,int>> interceptPath =
-        computeBFSPath(m_tileX, m_tileY, projX, projY, true);
-    if (interceptPath.size() < 2)
-        interceptPath = computeBFSPath(m_tileX, m_tileY, projX, projY, false);
+    std::vector<std::pair<int,int>> goals;
+    if (m_playerVX != 0 || m_playerVY != 0)
+    {
+        // Aim for a side cell around the projected position. This creates a
+        // pincer feel instead of making the predictor queue behind the chaser.
+        goals.push_back(std::make_pair(
+            std::max(0, std::min(projX - m_playerVY, COLS - 1)),
+            std::max(0, std::min(projY + m_playerVX, ROWS - 1))));
+        goals.push_back(std::make_pair(
+            std::max(0, std::min(projX + m_playerVY, COLS - 1)),
+            std::max(0, std::min(projY - m_playerVX, ROWS - 1))));
+    }
+    else
+    {
+        goals.push_back(std::make_pair(std::max(0, pX - 1), pY));
+        goals.push_back(std::make_pair(std::min(COLS - 1, pX + 1), pY));
+        goals.push_back(std::make_pair(pX, std::max(0, pY - 1)));
+        goals.push_back(std::make_pair(pX, std::min(ROWS - 1, pY + 1)));
+    }
+    goals.push_back(std::make_pair(projX, projY));
+
+    std::vector<std::pair<int,int>> bestPath;
+    for (std::size_t i = 0; i < goals.size(); ++i)
+    {
+        std::vector<std::pair<int,int>> candidate =
+            computeBFSPath(m_tileX, m_tileY, goals[i].first, goals[i].second, true);
+        if (candidate.size() < 2)
+            candidate = computeBFSPath(m_tileX, m_tileY, goals[i].first, goals[i].second, false);
+        if (candidate.size() >= 2 && (bestPath.empty() || candidate.size() < bestPath.size()))
+            bestPath = candidate;
+    }
 
     std::vector<std::pair<int,int>>* pathToUse =
-        (interceptPath.size() >= 2) ? &interceptPath : &directPath;
+        (bestPath.size() >= 2) ? &bestPath : &directPath;
 
     if (pathToUse->size() >= 2)
     {
