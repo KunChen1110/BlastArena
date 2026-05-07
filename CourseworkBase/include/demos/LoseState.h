@@ -1,21 +1,7 @@
 #pragma once
 #include "GameState.h"
 #include "AlphaImage.h"
-
-enum class LoseCause
-{
-    Enemy,
-    Self
-};
-
-struct LoseSummary
-{
-    LoseCause cause = LoseCause::Self;
-    int elapsedSeconds = 0;
-    int enemiesDefeated = 0;
-    int totalEnemies = 3;
-    int cratesDestroyed = 0;
-};
+#include "GameOutcome.h"
 
 class LoseState : public GameState
 {

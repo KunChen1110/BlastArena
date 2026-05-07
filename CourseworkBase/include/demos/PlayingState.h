@@ -33,7 +33,7 @@ public:
 
     // Game logic methods (called by Scykc5Engine forwards)
     void tryPlaceBomb(Scykc5Engine* engine, int tileX, int tileY);
-    void explodeAt(Scykc5Engine* engine, int tileX, int tileY, int range = 1);
+    void explodeAt(Scykc5Engine* engine, int tileX, int tileY, int range = 1, BombOwner owner = BombOwner::Player);
     void checkPlayerEnemyCollision(Scykc5Engine* engine);
     void enemyPlaceBomb(Scykc5Engine* engine, int tileX, int tileY, int range);
     void checkEnemyPowerUpCollection(Scykc5Engine* engine);

@@ -110,6 +110,10 @@ namespace
     {
         expect(GameplayLogic::healthAfterDamage(3, 1) == 2, "one damage should remove one health");
         expect(GameplayLogic::healthAfterDamage(1, 2) == 0, "damage should not make health negative");
+        expect(GameplayLogic::loseCauseForBombOwner(BombOwner::Player) == LoseCause::Self,
+               "player-owned bomb should count as killed by yourself");
+        expect(GameplayLogic::loseCauseForBombOwner(BombOwner::Enemy) == LoseCause::Enemy,
+               "enemy-owned bomb should count as killed by enemy");
         expect(GameplayLogic::shouldDrawDuringHitFlash(1000, 1600, 120),
                "actor should draw on the first flash interval");
         expect(!GameplayLogic::shouldDrawDuringHitFlash(1120, 1600, 120),

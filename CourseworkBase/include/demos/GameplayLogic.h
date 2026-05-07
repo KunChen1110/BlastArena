@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include "GameOutcome.h"
 
 struct GridPos
 {
@@ -80,5 +81,6 @@ namespace GameplayLogic
     std::string formatClock(int totalSeconds);
     int visibleHeartCount(int currentHp, int maxHp);
     int healthAfterDamage(int currentHp, int damage);
+    LoseCause loseCauseForBombOwner(BombOwner owner);
     bool shouldDrawDuringHitFlash(int currentTime, int flashUntilTime, int flashIntervalMs);
 }

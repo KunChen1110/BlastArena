@@ -70,9 +70,9 @@ void Scykc5Engine::tryPlaceBomb(int tileX, int tileY)
     if (m_pPlayingState) m_pPlayingState->tryPlaceBomb(this, tileX, tileY);
 }
 
-void Scykc5Engine::explodeAt(int tileX, int tileY, int range)
+void Scykc5Engine::explodeAt(int tileX, int tileY, int range, BombOwner owner)
 {
-    if (m_pPlayingState) m_pPlayingState->explodeAt(this, tileX, tileY, range);
+    if (m_pPlayingState) m_pPlayingState->explodeAt(this, tileX, tileY, range, owner);
 }
 
 void Scykc5Engine::checkPlayerCartCollision()

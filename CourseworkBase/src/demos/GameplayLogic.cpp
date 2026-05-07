@@ -215,6 +215,11 @@ int GameplayLogic::healthAfterDamage(int currentHp, int damage)
     return std::max(0, currentHp - damage);
 }
 
+LoseCause GameplayLogic::loseCauseForBombOwner(BombOwner owner)
+{
+    return owner == BombOwner::Enemy ? LoseCause::Enemy : LoseCause::Self;
+}
+
 bool GameplayLogic::shouldDrawDuringHitFlash(int currentTime, int flashUntilTime, int flashIntervalMs)
 {
     if (currentTime >= flashUntilTime)

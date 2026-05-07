@@ -443,7 +443,7 @@ void PlayingState::tryPlaceBomb(Scykc5Engine* engine, int tileX, int tileY)
         val == Scykc5TileManager::fence || val == Scykc5TileManager::bomb_tile)
         return;
 
-    Bomb* b = new Bomb(engine, &m_oTiles, tileX, tileY, m_pPlayer ? m_pPlayer->getBombRange() : 1);
+    Bomb* b = new Bomb(engine, &m_oTiles, tileX, tileY, m_pPlayer ? m_pPlayer->getBombRange() : 1, BombOwner::Player);
     m_pActiveBombs.push_back(b);
     m_pPlayerBombs.push_back(b);
     engine->appendObjectToArray(b);
@@ -456,7 +456,7 @@ void PlayingState::tryPlaceBomb(Scykc5Engine* engine, int tileX, int tileY)
     m_pPlayer->addExemptBomb(tileX, tileY);
 }
 
-void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int range)
+void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int range, BombOwner owner)
 {
     // Clear bomb tile back to empty
     if (m_oTiles.getMapValue(tileX, tileY) == Scykc5TileManager::bomb_tile)
@@ -581,7 +581,7 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
                 m_pPlayer->takeDamage(engine->getModifiedTime());
                 if (!m_pPlayer->isAlive())
                 {
-                    m_pendingLoseCause = LoseCause::Self;
+                    m_pendingLoseCause = GameplayLogic::loseCauseForBombOwner(owner);
                     m_bPendingLose = true;
                 }
                 break;
@@ -606,8 +606,9 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
             int cx = cb->getTileX();
             int cy = cb->getTileY();
             int cr = cb->getRange();
+            BombOwner co = cb->getOwner();
             cb->forceFinish();
-            explodeAt(engine, cx, cy, cr);
+            explodeAt(engine, cx, cy, cr, co);
         }
     }
 }
@@ -721,7 +722,7 @@ void PlayingState::enemyPlaceBomb(Scykc5Engine* engine, int tileX, int tileY, in
     // Don't place on existing bomb tile
     if (m_oTiles.getMapValue(tileX, tileY) == Scykc5TileManager::bomb_tile) return;
 
-    Bomb* b = new Bomb(engine, &m_oTiles, tileX, tileY, range);
+    Bomb* b = new Bomb(engine, &m_oTiles, tileX, tileY, range, BombOwner::Enemy);
     m_pActiveBombs.push_back(b);
     engine->appendObjectToArray(b);
     refreshActorDrawOrder(engine);

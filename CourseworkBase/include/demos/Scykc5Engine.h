@@ -1,7 +1,7 @@
 #pragma once
 #include "BaseEngine.h"
 #include "GameState.h"
-#include "LoseState.h"
+#include "GameOutcome.h"
 #include <memory>
 #include <vector>
 #include <utility>
@@ -15,7 +15,7 @@ public:
 
     // Forwarding methods (called by Player, Bomb objects)
     void tryPlaceBomb(int tileX, int tileY);
-    void explodeAt(int tileX, int tileY, int range = 1);
+    void explodeAt(int tileX, int tileY, int range = 1, BombOwner owner = BombOwner::Player);
     void checkPlayerCartCollision();
     void enemyPlaceBomb(int tileX, int tileY, int range = 1);
 

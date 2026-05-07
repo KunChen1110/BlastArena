@@ -3,13 +3,14 @@
 #include "Scykc5Engine.h"
 #include "Scykc5TileManager.h"
 
-Bomb::Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tileY, int range)
+Bomb::Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tileY, int range, BombOwner owner)
     : DisplayableObject(0, 0, pEngine, pTiles->getTileWidth(), pTiles->getTileHeight())
     , m_pEngine(pEngine)
     , m_pTiles(pTiles)
     , m_tileX(tileX)
     , m_tileY(tileY)
     , m_range(range)
+    , m_owner(owner)
     , m_finished(false)
 {
     m_frames[0].load("resources/bomb1.png");
@@ -64,7 +65,7 @@ void Bomb::virtDoUpdate(int iCurrentTime)
 
     if (iCurrentTime - m_placeTime >= FUSE_MS)
     {
-        m_pEngine->explodeAt(m_tileX, m_tileY, m_range);
+        m_pEngine->explodeAt(m_tileX, m_tileY, m_range, m_owner);
         setVisible(false);
         m_finished = true;
         return;

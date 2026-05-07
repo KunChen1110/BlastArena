@@ -1,6 +1,7 @@
 #pragma once
 #include "DisplayableObject.h"
 #include "AlphaImage.h"
+#include "GameOutcome.h"
 
 class Scykc5TileManager;
 class Scykc5Engine;
@@ -8,7 +9,7 @@ class Scykc5Engine;
 class Bomb : public DisplayableObject
 {
 public:
-    Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tileY, int range = 1);
+    Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tileY, int range = 1, BombOwner owner = BombOwner::Player);
     void virtDraw() override;
     void virtDoUpdate(int iCurrentTime) override;
 
@@ -16,6 +17,7 @@ public:
     int  getTileX()   const { return m_tileX; }
     int  getTileY()   const { return m_tileY; }
     int  getRange()   const { return m_range; }
+    BombOwner getOwner() const { return m_owner; }
     int  getRemainingFuseMs(int iCurrentTime) const;
     void forceFinish()      { setVisible(false); m_finished = true; }
     static const int FUSE_MS = 2500;
@@ -28,6 +30,7 @@ private:
     int m_tileX;
     int m_tileY;
     int m_range;
+    BombOwner m_owner;
 
     AlphaImage m_frames[3];
     int m_iFrame = 0;
