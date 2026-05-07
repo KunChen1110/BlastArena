@@ -508,7 +508,8 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
                 bt.type = endTypes[i];
                 blastTiles.push_back(bt);
                 m_oTiles.setMapValue(nextTileX, nextTileY, 0);
-                ++m_iCratesDestroyed;
+                if (owner == BombOwner::Player)
+                    ++m_iCratesDestroyed;
                 {
                     int roll = rand() % 100;
                     if (roll < 15)

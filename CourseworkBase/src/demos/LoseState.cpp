@@ -113,16 +113,16 @@ void LoseState::drawHUD(Scykc5Engine* engine)
     const char* cause = (m_summary.cause == LoseCause::Enemy)
         ? "Killed by enemy"
         : "Killed by yourself";
-    engine->drawForegroundString(px + 272, py + 284, cause, 0xe8d7b8, causeFont);
+    engine->drawForegroundString(px + 272, py + 260, cause, 0xe8d7b8, causeFont);
 
     std::string clock = GameplayLogic::formatClock(m_summary.elapsedSeconds);
-    engine->drawForegroundString(px + 565, py + 366, clock.c_str(), 0xffc122, valueFont);
+    engine->drawForegroundString(px + 565, py + 330, clock.c_str(), 0xffc122, valueFont);
 
     snprintf(buf, sizeof(buf), "%d / %d", m_summary.enemiesDefeated, m_summary.totalEnemies);
-    engine->drawForegroundString(px + 582, py + 446, buf, 0xffc122, valueFont);
+    engine->drawForegroundString(px + 582, py + 410, buf, 0xffc122, valueFont);
 
     snprintf(buf, sizeof(buf), "%d", m_summary.cratesDestroyed);
-    engine->drawForegroundString(px + 630, py + 526, buf, 0xffc122, valueFont);
+    engine->drawForegroundString(px + 630, py + 490, buf, 0xffc122, valueFont);
 }
 
 int LoseState::setupObjects(Scykc5Engine* engine)
