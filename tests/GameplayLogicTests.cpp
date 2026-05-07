@@ -43,6 +43,22 @@ namespace
                "blast should hit rect when any occupied tile overlaps");
     }
 
+    void testInsetRectAndOverlapForPowerUpPickup()
+    {
+        PixelRect tileRect = {100.0f, 200.0f, 70.0f, 70.0f};
+        PixelRect inset = GameplayLogic::insetRect(tileRect, 16.0f);
+        expect(inset.x == 116.0f && inset.y == 216.0f, "inset rect should move inward from top-left");
+        expect(inset.w == 38.0f && inset.h == 38.0f, "inset rect should shrink both dimensions");
+
+        PixelRect playerNearEdge = GameplayLogic::insetRect(PixelRect{30.0f, 200.0f, 70.0f, 70.0f}, 14.0f);
+        expect(!GameplayLogic::rectsOverlap(playerNearEdge, inset),
+               "pickup should not trigger when only the full tile boxes touch visually empty margins");
+
+        PixelRect playerOnItem = GameplayLogic::insetRect(PixelRect{70.0f, 200.0f, 70.0f, 70.0f}, 14.0f);
+        expect(GameplayLogic::rectsOverlap(playerOnItem, inset),
+               "pickup should trigger once the player's body overlaps the power-up body");
+    }
+
     void testTileTopLeftUsesRequestedTile()
     {
         GridPos pos = GameplayLogic::tileTopLeft(4, 3, 20, 100, 70);
@@ -149,6 +165,7 @@ int main()
     testNearestTileUsesMovementBias();
     testOccupiedTilesIncludePartialOverlap();
     testBlastHitsAnyOccupiedTile();
+    testInsetRectAndOverlapForPowerUpPickup();
     testTileTopLeftUsesRequestedTile();
     testClockFormatting();
     testVisibleHeartCountClamps();

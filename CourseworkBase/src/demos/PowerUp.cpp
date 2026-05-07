@@ -59,3 +59,14 @@ void PowerUp::virtDoUpdate(int iCurrentTime)
 {
     (void)iCurrentTime;
 }
+
+PixelRect PowerUp::getPickupRect() const
+{
+    PixelRect full = {
+        (float)m_iCurrentScreenX,
+        (float)m_iCurrentScreenY,
+        (float)m_iDrawWidth,
+        (float)m_iDrawHeight
+    };
+    return GameplayLogic::insetRect(full, 16.0f);
+}

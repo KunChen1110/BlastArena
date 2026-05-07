@@ -107,6 +107,32 @@ bool GameplayLogic::blastHitsRect(
     return false;
 }
 
+PixelRect GameplayLogic::insetRect(const PixelRect& rect, float inset)
+{
+    if (inset < 0.0f)
+        inset = 0.0f;
+
+    float maxInsetX = rect.w * 0.5f;
+    float maxInsetY = rect.h * 0.5f;
+    float insetX = std::min(inset, maxInsetX);
+    float insetY = std::min(inset, maxInsetY);
+
+    PixelRect out;
+    out.x = rect.x + insetX;
+    out.y = rect.y + insetY;
+    out.w = std::max(0.0f, rect.w - insetX * 2.0f);
+    out.h = std::max(0.0f, rect.h - insetY * 2.0f);
+    return out;
+}
+
+bool GameplayLogic::rectsOverlap(const PixelRect& a, const PixelRect& b)
+{
+    return a.x < b.x + b.w &&
+           a.x + a.w > b.x &&
+           a.y < b.y + b.h &&
+           a.y + a.h > b.y;
+}
+
 int GameplayLogic::manhattanDistance(GridPos a, GridPos b)
 {
     return std::abs(a.x - b.x) + std::abs(a.y - b.y);

@@ -1,6 +1,7 @@
 #pragma once
 #include "DisplayableObject.h"
 #include "AlphaImage.h"
+#include "GameplayLogic.h"
 
 class Scykc5Engine;
 class Scykc5TileManager;
@@ -23,6 +24,7 @@ public:
     // Pixel centre for bounding-box overlap collision
     int getPixelCentreX() const { return m_iCurrentScreenX + m_iDrawWidth  / 2; }
     int getPixelCentreY() const { return m_iCurrentScreenY + m_iDrawHeight / 2; }
+    PixelRect getPickupRect() const;
 
 private:
     void changeTileToScreen();

@@ -64,6 +64,9 @@ namespace GameplayLogic
         int cols,
         int rows);
 
+    PixelRect insetRect(const PixelRect& rect, float inset);
+    bool rectsOverlap(const PixelRect& a, const PixelRect& b);
+
     int manhattanDistance(GridPos a, GridPos b);
     bool shouldHoldPosition(int currentTime, int holdUntilTime, bool inDanger, bool moving);
     bool levelRowsHaveWidth(const std::vector<std::string>& rows, int width);

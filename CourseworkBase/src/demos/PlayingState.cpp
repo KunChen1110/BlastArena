@@ -680,28 +680,15 @@ void PlayingState::checkPowerUpCollection(Scykc5Engine* engine)
 {
     if (!m_pPlayer) return;
 
-    // Pixel-accurate bounding-box overlap: player rect vs power-up rect
-    // This is more precise than tile equality — collects as soon as sprites overlap
-    const int ts = Scykc5TileManager::TILE_SIZE;
-    int pLeft  = m_pPlayer->getPixelCentreX() - ts / 2;
-    int pRight  = pLeft + ts;
-    int pTop   = m_pPlayer->getPixelCentreY() - ts / 2;
-    int pBottom = pTop + ts;
+    PixelRect playerPickupRect = GameplayLogic::insetRect(m_pPlayer->getBoundsRect(), 14.0f);
 
     std::vector<PowerUp*> toCollect;
     for (int i = 0; i < (int)m_pPowerUps.size(); i++)
     {
         PowerUp* pu = m_pPowerUps[i];
         if (!pu) continue;
-        int puLeft   = pu->getPixelCentreX() - ts / 2;
-        int puRight  = puLeft + ts;
-        int puTop    = pu->getPixelCentreY() - ts / 2;
-        int puBottom = puTop + ts;
 
-        // AABB overlap test
-        bool overlapX = pLeft < puRight  && pRight  > puLeft;
-        bool overlapY = pTop  < puBottom && pBottom > puTop;
-        if (overlapX && overlapY)
+        if (GameplayLogic::rectsOverlap(playerPickupRect, pu->getPickupRect()))
             toCollect.push_back(pu);
     }
     for (int i = 0; i < (int)toCollect.size(); i++)
