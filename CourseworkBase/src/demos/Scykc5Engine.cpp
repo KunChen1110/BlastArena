@@ -107,9 +107,9 @@ void Scykc5Engine::transitionToWin(int score)
     setState(std::unique_ptr<GameState>(new WinState(score)));
 }
 
-void Scykc5Engine::transitionToLose()
+void Scykc5Engine::transitionToLose(const LoseSummary& summary)
 {
-    setState(std::unique_ptr<GameState>(new LoseState()));
+    setState(std::unique_ptr<GameState>(new LoseState(summary)));
 }
 
 void Scykc5Engine::transitionToHowToPlay()

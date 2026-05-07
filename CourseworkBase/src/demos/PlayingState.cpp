@@ -408,7 +408,7 @@ void PlayingState::update(Scykc5Engine* engine, int iCurrentTime)
     if (m_bPendingLose)
     {
         m_bPendingLose = false;
-        engine->transitionToLose();
+        engine->transitionToLose(buildLoseSummary(engine));
         return;
     }
     if (m_bPendingWin)
@@ -417,6 +417,20 @@ void PlayingState::update(Scykc5Engine* engine, int iCurrentTime)
         engine->transitionToWin(engine->getScore());
         return;
     }
+}
+
+LoseSummary PlayingState::buildLoseSummary(Scykc5Engine* engine) const
+{
+    LoseSummary summary;
+    summary.cause = m_pendingLoseCause;
+    summary.elapsedSeconds = (engine->getModifiedTime() - m_iStartTime) / 1000;
+    summary.totalEnemies = (int)m_pEnemies.size();
+    summary.enemiesDefeated = 0;
+    for (int i = 0; i < (int)m_pEnemies.size(); ++i)
+        if (m_pEnemies[i] && !m_pEnemies[i]->isAlive())
+            ++summary.enemiesDefeated;
+    summary.cratesDestroyed = m_iCratesDestroyed;
+    return summary;
 }
 
 void PlayingState::tryPlaceBomb(Scykc5Engine* engine, int tileX, int tileY)
@@ -494,6 +508,7 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
                 bt.type = endTypes[i];
                 blastTiles.push_back(bt);
                 m_oTiles.setMapValue(nextTileX, nextTileY, 0);
+                ++m_iCratesDestroyed;
                 {
                     int roll = rand() % 100;
                     if (roll < 15)
@@ -565,7 +580,10 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
             {
                 m_pPlayer->takeDamage(engine->getModifiedTime());
                 if (!m_pPlayer->isAlive())
+                {
+                    m_pendingLoseCause = LoseCause::Self;
                     m_bPendingLose = true;
+                }
                 break;
             }
         }
@@ -621,7 +639,10 @@ void PlayingState::checkPlayerEnemyCollision(Scykc5Engine* engine)
         {
             m_pPlayer->takeDamage(engine->getModifiedTime());
             if (!m_pPlayer->isAlive())
+            {
+                m_pendingLoseCause = LoseCause::Enemy;
                 m_bPendingLose = true;
+            }
             return;
         }
     }

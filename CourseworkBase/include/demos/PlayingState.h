@@ -6,6 +6,7 @@
 #include "Bomb.h"
 #include "SaveManager.h"
 #include "AlphaImage.h"
+#include "LoseState.h"
 #include <vector>
 #include <utility>
 #include <algorithm>
@@ -78,6 +79,8 @@ private:
     // processed at the end of update() to avoid destroying state mid-loop
     bool m_bPendingLose = false;
     bool m_bPendingWin  = false;
+    LoseCause m_pendingLoseCause = LoseCause::Self;
+    int m_iCratesDestroyed = 0;
 
     static const char* LEVEL[10];
 
@@ -88,4 +91,5 @@ private:
     void checkPowerUpCollection(Scykc5Engine* engine);
     void cleanupFinishedBombs(Scykc5Engine* engine);
     void refreshActorDrawOrder(Scykc5Engine* engine);
+    LoseSummary buildLoseSummary(Scykc5Engine* engine) const;
 };

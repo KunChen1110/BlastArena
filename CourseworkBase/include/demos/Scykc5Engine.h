@@ -1,6 +1,7 @@
 #pragma once
 #include "BaseEngine.h"
 #include "GameState.h"
+#include "LoseState.h"
 #include <memory>
 #include <vector>
 #include <utility>
@@ -23,7 +24,7 @@ public:
     void transitionToPlaying();
     void transitionToMenu();
     void transitionToWin(int score = 0);
-    void transitionToLose();
+    void transitionToLose(const LoseSummary& summary = LoseSummary());
     void transitionToPaused();
     void transitionToResume();
     void transitionToNameEntry(int score);
