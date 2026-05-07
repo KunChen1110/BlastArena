@@ -125,6 +125,18 @@ PixelRect GameplayLogic::insetRect(const PixelRect& rect, float inset)
     return out;
 }
 
+PixelRect GameplayLogic::actorFootCollisionRect(const PixelRect& drawRect)
+{
+    // Top-down sprites are taller than their floor footprint: hair and body
+    // may overlap nearby blocks visually, but only the feet occupy the map.
+    PixelRect out;
+    out.x = drawRect.x + drawRect.w * 0.20f;
+    out.y = drawRect.y + drawRect.h * (38.0f / 70.0f);
+    out.w = drawRect.w * 0.60f;
+    out.h = drawRect.h * (24.0f / 70.0f);
+    return out;
+}
+
 bool GameplayLogic::rectsOverlap(const PixelRect& a, const PixelRect& b)
 {
     return a.x < b.x + b.w &&

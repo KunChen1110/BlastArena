@@ -59,6 +59,33 @@ namespace
                "pickup should trigger once the player's body overlaps the power-up body");
     }
 
+    void testActorFootCollisionUsesSpriteFeet()
+    {
+        PixelRect sprite = {100.0f, 200.0f, 70.0f, 70.0f};
+        PixelRect feet = GameplayLogic::actorFootCollisionRect(sprite);
+        expect(feet.x == 114.0f && feet.y == 238.0f, "actor collision should sit around the sprite feet");
+        expect(feet.w == 42.0f && feet.h == 24.0f, "actor collision should be smaller than the visual sprite");
+    }
+
+    void testFootCollisionAvoidsHeadClippingWalls()
+    {
+        PixelRect sprite = {90.0f, 136.0f, 70.0f, 70.0f};
+        PixelRect oldBody = GameplayLogic::insetRect(sprite, 10.0f);
+        PixelRect feet = GameplayLogic::actorFootCollisionRect(sprite);
+
+        std::vector<GridPos> oldTiles = GameplayLogic::occupiedTiles(oldBody, 20, 100, 70, 18, 10);
+        std::vector<GridPos> footTiles = GameplayLogic::occupiedTiles(feet, 20, 100, 70, 18, 10);
+
+        bool oldTouchesUpperRow = false;
+        for (std::size_t i = 0; i < oldTiles.size(); ++i)
+            if (oldTiles[i].y == 0)
+                oldTouchesUpperRow = true;
+
+        expect(oldTouchesUpperRow, "old body collision reproduces the visual head-clipping block");
+        expect(footTiles.size() == 1 && footTiles[0] == GridPos{1, 1},
+               "foot collision should remain in the visible walking tile");
+    }
+
     void testTileTopLeftUsesRequestedTile()
     {
         GridPos pos = GameplayLogic::tileTopLeft(4, 3, 20, 100, 70);
@@ -166,6 +193,8 @@ int main()
     testOccupiedTilesIncludePartialOverlap();
     testBlastHitsAnyOccupiedTile();
     testInsetRectAndOverlapForPowerUpPickup();
+    testActorFootCollisionUsesSpriteFeet();
+    testFootCollisionAvoidsHeadClippingWalls();
     testTileTopLeftUsesRequestedTile();
     testClockFormatting();
     testVisibleHeartCountClamps();

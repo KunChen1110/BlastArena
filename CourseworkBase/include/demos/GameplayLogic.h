@@ -65,6 +65,7 @@ namespace GameplayLogic
         int rows);
 
     PixelRect insetRect(const PixelRect& rect, float inset);
+    PixelRect actorFootCollisionRect(const PixelRect& drawRect);
     bool rectsOverlap(const PixelRect& a, const PixelRect& b);
 
     int manhattanDistance(GridPos a, GridPos b);

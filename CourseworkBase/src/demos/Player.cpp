@@ -121,25 +121,19 @@ void Player::updateExemptBombs()
 {
     // Remove exempt bombs that the player's collision rect no longer overlaps.
     // Once the player fully clears a bomb tile, it becomes solid.
-    const float INSET = 10.0f;
     float tileSize = (float)Scykc5TileManager::TILE_SIZE;
     float roomLeft = (float)m_pTiles->getScreenXForTileX(0);
     float roomTop  = (float)m_pTiles->getScreenYForTileY(0);
 
-    float playerLeft = m_fDrawX + INSET;
-    float playerTop  = m_fDrawY + INSET;
-    float playerW    = (float)m_iDrawWidth  - 2.0f * INSET;
-    float playerH    = (float)m_iDrawHeight - 2.0f * INSET;
+    PixelRect playerRect = GameplayLogic::actorFootCollisionRect(getBoundsRect());
 
     for (int i = (int)m_exemptBombs.size() - 1; i >= 0; --i)
     {
         float bombLeft = roomLeft + (float)m_exemptBombs[i].x * tileSize;
         float bombTop  = roomTop  + (float)m_exemptBombs[i].y * tileSize;
+        PixelRect bombRect = { bombLeft, bombTop, tileSize, tileSize };
 
-        bool overlapsX = (playerLeft < bombLeft + tileSize) && (playerLeft + playerW > bombLeft);
-        bool overlapsY = (playerTop  < bombTop  + tileSize) && (playerTop  + playerH > bombTop);
-
-        if (!overlapsX || !overlapsY)
+        if (!GameplayLogic::rectsOverlap(playerRect, bombRect))
         {
             // Player has fully left this bomb tile — revoke exemption
             m_exemptBombs.erase(m_exemptBombs.begin() + i);
@@ -297,7 +291,7 @@ void Player::virtKeyUp(int iKeyCode)
 std::vector<GridPos> Player::getOccupiedTiles() const
 {
     return GameplayLogic::occupiedTiles(
-        getBoundsRect(),
+        GameplayLogic::actorFootCollisionRect(getBoundsRect()),
         m_pTiles->getScreenXForTileX(0),
         m_pTiles->getScreenYForTileY(0),
         Scykc5TileManager::TILE_SIZE,
@@ -325,16 +319,8 @@ void Player::refreshAnchorTile(int iCurrentTime)
 
 bool Player::canOccupyPosition(float nextX, float nextY) const
 {
-    // Use a smaller collision hitbox (INSET px shrunk on each side) so the
-    // player can slip around corners without pixel-perfect grid alignment —
-    // standard Bomberman feel.
-    const float INSET = 10.0f;
-    PixelRect rect = {
-        nextX + INSET,
-        nextY + INSET,
-        (float)m_iDrawWidth  - 2.0f * INSET,
-        (float)m_iDrawHeight - 2.0f * INSET
-    };
+    PixelRect rect = GameplayLogic::actorFootCollisionRect(
+        PixelRect{nextX, nextY, (float)m_iDrawWidth, (float)m_iDrawHeight});
     std::vector<GridPos> occupied = GameplayLogic::occupiedTiles(
         rect,
         m_pTiles->getScreenXForTileX(0),
@@ -375,9 +361,10 @@ bool Player::isTilePassable(int tileX, int tileY) const
 
 GridPos Player::getAnchorTileFromCurrentPosition(MovementBias bias) const
 {
+    PixelRect footRect = GameplayLogic::actorFootCollisionRect(getBoundsRect());
     return GameplayLogic::nearestTileForCentre(
-        (float)getPixelCentreX(),
-        (float)getPixelCentreY(),
+        footRect.x + footRect.w * 0.5f,
+        footRect.y + footRect.h * 0.5f,
         m_pTiles->getScreenXForTileX(0),
         m_pTiles->getScreenYForTileY(0),
         Scykc5TileManager::TILE_SIZE,
@@ -425,15 +412,9 @@ GridPos Player::getBestBombTile() const
         return centreTile;
     }
 
-    // Use the collision-inset rect (same rect that governs movement)
+    // Use the foot collision rect (same rect that governs movement)
     // so we only consider tiles the player truly occupies.
-    const float INSET = 10.0f;
-    PixelRect rect = {
-        m_fDrawX + INSET,
-        m_fDrawY + INSET,
-        (float)m_iDrawWidth  - 2.0f * INSET,
-        (float)m_iDrawHeight - 2.0f * INSET
-    };
+    PixelRect rect = GameplayLogic::actorFootCollisionRect(getBoundsRect());
     std::vector<GridPos> occupied = GameplayLogic::occupiedTiles(
         rect,
         m_pTiles->getScreenXForTileX(0),
@@ -442,8 +423,8 @@ GridPos Player::getBestBombTile() const
         Scykc5TileManager::COLS,
         Scykc5TileManager::ROWS);
 
-    float cx = (float)getPixelCentreX();
-    float cy = (float)getPixelCentreY();
+    float cx = rect.x + rect.w * 0.5f;
+    float cy = rect.y + rect.h * 0.5f;
     float tileSize = (float)Scykc5TileManager::TILE_SIZE;
     float roomLeft = (float)m_pTiles->getScreenXForTileX(0);
     float roomTop  = (float)m_pTiles->getScreenYForTileY(0);

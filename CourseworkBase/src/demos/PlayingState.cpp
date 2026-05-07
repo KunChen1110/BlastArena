@@ -710,18 +710,14 @@ void PlayingState::enemyPlaceBomb(Scykc5Engine* engine, int tileX, int tileY, in
     // so they can walk away (same Bomberman mechanic as player-placed bombs).
     if (m_pPlayer)
     {
-        const float INSET = 10.0f;
         float ts = (float)Scykc5TileManager::TILE_SIZE;
         float rl = (float)m_oTiles.getScreenXForTileX(0);
         float rt = (float)m_oTiles.getScreenYForTileY(0);
         float bx = rl + (float)tileX * ts;
         float by = rt + (float)tileY * ts;
-        PixelRect pr = m_pPlayer->getBoundsRect();
-        float pl = pr.x + INSET, pt = pr.y + INSET;
-        float pw = pr.w - 2.0f * INSET, ph = pr.h - 2.0f * INSET;
-        bool ox = (pl < bx + ts) && (pl + pw > bx);
-        bool oy = (pt < by + ts) && (pt + ph > by);
-        if (ox && oy)
+        PixelRect playerRect = GameplayLogic::actorFootCollisionRect(m_pPlayer->getBoundsRect());
+        PixelRect bombRect = { bx, by, ts, ts };
+        if (GameplayLogic::rectsOverlap(playerRect, bombRect))
             m_pPlayer->addExemptBomb(tileX, tileY);
     }
 }
