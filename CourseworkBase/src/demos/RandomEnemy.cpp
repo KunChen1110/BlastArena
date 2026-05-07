@@ -7,39 +7,94 @@
 
 RandomEnemy::RandomEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
                          int startTileX, int startTileY)
-    : Enemy(engine, tiles, player, startTileX, startTileY, 350)
+    // Slowest enemy: 70px / 400ms = 0.175 px/ms
+    : Enemy(engine, tiles, player, startTileX, startTileY, 70.0f / 400.0f)
 {
-    const std::string paths[3] = {
-        "resources/enemy1_0.png",
-        "resources/enemy1_1.png",
-        "resources/enemy1_2.png"
-    };
-    m_idleAnim.loadFrames(paths);
+    m_spriteSheet.load("resources/enemy1_sheet.png");
+    m_iBombCooldownMs = 4000;  // 4s cooldown
 }
 
 void RandomEnemy::virtDoUpdate(int iCurrentTime)
 {
     if (!isVisible() || !m_bAlive) return;
     updatePixelLerp(iCurrentTime);
-    if (iCurrentTime < m_lastMoveTime + m_moveIntervalMs) return;
 
-    const int dx[4] = {1, -1, 0, 0};
-    const int dy[4] = {0, 0, 1, -1};
+    // Arrival-gated
+    if (m_bMoving) return;
 
-    int startDir = rand() % 4;
-    for (int i = 0; i < 4; i++)
+    int pX = m_pPlayer->getTileX();
+    int pY = m_pPlayer->getTileY();
+
+    // Priority 1: DODGE
+    if (isInDangerZone())
     {
-        int d = (startDir + i) % 4;
-        int nx = m_tileX + dx[d];
-        int ny = m_tileY + dy[d];
-        if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
-        int val = m_pTiles->getMapValue(nx, ny);
-        if (val == 1 || val == 2) continue;  // blocked
-        moveToTile(nx, ny, iCurrentTime);
-        // Check if moved onto player
-        m_pEngine->checkPlayerCartCollision();
+        std::pair<int,int> safe = findSafeTile();
+        if (safe.first >= 0)
+        {
+            moveToTile(safe.first, safe.second, iCurrentTime);
+            return;
+        }
+    }
+
+    // Priority 2: ATTACK — bomb player if in range (only if we can escape)
+    if (canPlaceBomb(iCurrentTime) && isPlayerInBombRange() && hasSafeEscape())
+    {
+        requestPlaceBomb(iCurrentTime);
+        std::pair<int,int> safe = findSafeTile();
+        if (safe.first >= 0)
+            moveToTile(safe.first, safe.second, iCurrentTime);
         return;
     }
-    // All directions blocked — update time so we retry next interval
-    m_lastMoveTime = iCurrentTime;
+
+    // Priority 3: CLEAR PATH — bomb fence if it blocks path to player (only if we can escape)
+    if (canPlaceBomb(iCurrentTime))
+    {
+        std::pair<int,int> fenceDir = findFenceBlockingPath();
+        if ((fenceDir.first != 0 || fenceDir.second != 0) && hasSafeEscape())
+        {
+            requestPlaceBomb(iCurrentTime);
+            std::pair<int,int> safe = findSafeTile();
+            if (safe.first >= 0)
+                moveToTile(safe.first, safe.second, iCurrentTime);
+            return;
+        }
+    }
+
+    // Priority 4: CHASE — BFS path to player (avoid bomb blast zones)
+    std::vector<std::pair<int,int>> path = computeBFSPath(m_tileX, m_tileY, pX, pY, true);
+    // Fallback to unsafe path if no safe route exists
+    if (path.size() < 2)
+        path = computeBFSPath(m_tileX, m_tileY, pX, pY, false);
+
+    if (path.size() >= 2)
+    {
+        moveToTile(path[1].first, path[1].second, iCurrentTime);
+    }
+    else
+    {
+        // No path: try any open adjacent tile (wander), prefer safe tiles
+        const int dx[4] = {1, -1, 0, 0};
+        const int dy[4] = {0, 0, 1, -1};
+        int startDir = rand() % 4;
+        int fallbackX = -1, fallbackY = -1;
+        for (int i = 0; i < 4; i++)
+        {
+            int d = (startDir + i) % 4;
+            int nx = m_tileX + dx[d];
+            int ny = m_tileY + dy[d];
+            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+            if (isTileWalkableForEnemy(nx, ny))
+            {
+                if (isSafeToMoveTo(nx, ny))
+                {
+                    moveToTile(nx, ny, iCurrentTime);
+                    return;
+                }
+                if (fallbackX < 0) { fallbackX = nx; fallbackY = ny; }
+            }
+        }
+        // All adjacent tiles are dangerous; move to any open one rather than standing still
+        if (fallbackX >= 0)
+            moveToTile(fallbackX, fallbackY, iCurrentTime);
+    }
 }

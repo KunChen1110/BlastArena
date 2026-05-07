@@ -15,7 +15,8 @@ public:
     // Forwarding methods (called by Player, Bomb objects)
     void tryPlaceBomb(int tileX, int tileY);
     void explodeAt(int tileX, int tileY, int range = 1);
-    void checkPlayerCartCollision();  // kept for Player.cpp compatibility
+    void checkPlayerCartCollision();
+    void enemyPlaceBomb(int tileX, int tileY, int range = 1);
 
     // State transition helpers (called by states)
     void setState(std::unique_ptr<GameState> s);
@@ -27,6 +28,7 @@ public:
     void transitionToResume();
     void transitionToNameEntry(int score);
     void transitionToPlayingFromSave();
+    void transitionToHowToPlay();
 
     // Score/timing
     int  getScore() const { return m_iScore; }
@@ -46,6 +48,7 @@ public:
     void virtDrawStringsUnderneath() override;
     void copyAllBackgroundBuffer() override;
     void virtMainLoopDoBeforeUpdate() override;
+    bool virtCheckForUpdateTime(void) override;
 
 private:
     void virtMouseDown(int iButton, int iScreenX, int iScreenY) override;

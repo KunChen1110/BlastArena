@@ -6,6 +6,7 @@
 #include "LoseState.h"
 #include "PausedState.h"
 #include "NameEntryState.h"
+#include "HowToPlayState.h"
 
 Scykc5Engine::Scykc5Engine()
 {
@@ -23,6 +24,8 @@ int Scykc5Engine::virtInitialise()
 
 void Scykc5Engine::setState(std::unique_ptr<GameState> s)
 {
+    if (isPaused())
+        unpause();
     if (m_pCurrentState) m_pCurrentState->onExit(this);
     m_pPlayingState = dynamic_cast<PlayingState*>(s.get());
     m_pCurrentState = std::move(s);
@@ -74,7 +77,12 @@ void Scykc5Engine::explodeAt(int tileX, int tileY, int range)
 
 void Scykc5Engine::checkPlayerCartCollision()
 {
-    if (m_pPlayingState) m_pPlayingState->checkPlayerEnemyCollision(this);
+    // Contact collision removed - only bombs kill now
+}
+
+void Scykc5Engine::enemyPlaceBomb(int tileX, int tileY, int range)
+{
+    if (m_pPlayingState) m_pPlayingState->enemyPlaceBomb(this, tileX, tileY, range);
 }
 
 // State transitions
@@ -104,14 +112,41 @@ void Scykc5Engine::transitionToLose()
     setState(std::unique_ptr<GameState>(new LoseState()));
 }
 
+void Scykc5Engine::transitionToHowToPlay()
+{
+    setState(std::unique_ptr<GameState>(new HowToPlayState()));
+}
+
 void Scykc5Engine::transitionToPaused()
 {
-    setState(std::unique_ptr<GameState>(new PausedState()));
+    if (!m_pCurrentState)
+        return;
+
+    pause();
+    std::unique_ptr<GameState> suspended = std::move(m_pCurrentState);
+    m_pPlayingState = nullptr;
+    m_pCurrentState = std::unique_ptr<GameState>(new PausedState(std::move(suspended)));
+    m_pCurrentState->onEnter(this);
+    lockAndSetupBackground();
+    redrawDisplay();
 }
 
 void Scykc5Engine::transitionToResume()
 {
-    setState(std::unique_ptr<GameState>(new PlayingState()));
+    PausedState* paused = dynamic_cast<PausedState*>(m_pCurrentState.get());
+    if (!paused)
+        return;
+
+    paused->onExit(this);
+    std::unique_ptr<GameState> resumed = paused->releaseSuspendedState();
+    if (!resumed)
+        return;
+
+    m_pCurrentState = std::move(resumed);
+    m_pPlayingState = dynamic_cast<PlayingState*>(m_pCurrentState.get());
+    unpause();
+    lockAndSetupBackground();
+    redrawDisplay();
 }
 
 void Scykc5Engine::transitionToNameEntry(int score)
@@ -124,6 +159,13 @@ void Scykc5Engine::virtMainLoopDoBeforeUpdate()
 {
     if (m_pCurrentState)
         m_pCurrentState->update(this, getModifiedTime());
+}
+
+bool Scykc5Engine::virtCheckForUpdateTime(void)
+{
+    if (dynamic_cast<PausedState*>(m_pCurrentState.get()) != nullptr)
+        return false;
+    return BaseEngine::virtCheckForUpdateTime();
 }
 
 // Scrolling background: when m_bScrollBackground is true the menu background

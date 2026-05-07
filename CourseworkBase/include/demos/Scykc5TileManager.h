@@ -1,19 +1,25 @@
 #pragma once
 #include "TileManager.h"
+#include "AlphaImage.h"
 
 class Scykc5TileManager : public TileManager{
 public:
 
-    static const int TILE_SIZE = 35;
-    static const int COLS=36;
-    static const int ROWS = 20;
+    static const int TILE_SIZE = 70;
+    static const int COLS = 18;
+    static const int ROWS = 10;
 
-    enum TileType : int 
+    enum TileType : int
     {
         empty = 0,
-        wall = 1,
-        fence = 2,
+        wall  = 1,   // game boundary tile
+        fence = 2,   // destructible brick/fence
         visited = 3,
+        powerup_bomb  = 4,
+        powerup_speed = 5,
+        bomb_tile     = 6,
+        powerup_power = 7,
+        stone = 8,   // indestructible interior tile
     };
     Scykc5TileManager();
 
@@ -30,13 +36,16 @@ public:
 
     //get the pos from tile
     int getScreenXForTileX(int tileX) const;
-    int getScreenYForTileY(int tileX) const;
+    int getScreenYForTileY(int tileY) const;
+
+    // Clear a power-up tile and draw a HUD flash indicator
+    void collectPowerUp(int tileX, int tileY, BaseEngine* engine, DrawingSurface* bgSurface);
 
 private:
     int ROOM_LEFT = 20;
     int ROOM_TOP = 100;
-    SimpleImage image;        // wall sprite
-    SimpleImage m_imgEarth;   // earth floor tile
+    SimpleImage image;         // wall sprite (boundary)
     SimpleImage m_imgGrass;   // grass floor tile
-    SimpleImage m_imgFenceObj; // fence overlay sprite
+    SimpleImage m_imgStone;   // indestructible interior tile
+    AlphaImage m_imgFenceObj;  // fence overlay sprite (RGBA for clean edges)
 };

@@ -44,6 +44,8 @@ set(SOURCE_FILES
     CourseworkBase/src/demos/MazeDemoTileManager.cpp
     CourseworkBase/src/demos/Scykc5Engine.cpp
     CourseworkBase/src/demos/Scykc5TileManager.cpp
+    CourseworkBase/src/demos/GameplayLogic.cpp
+    CourseworkBase/src/demos/AlphaImage.cpp
     CourseworkBase/src/demos/Player.cpp
     CourseworkBase/src/demos/Bomb.cpp
     CourseworkBase/src/demos/Explosion.cpp
@@ -57,10 +59,10 @@ set(SOURCE_FILES
     CourseworkBase/src/demos/WinState.cpp
     CourseworkBase/src/demos/LoseState.cpp
     CourseworkBase/src/demos/PausedState.cpp
-    CourseworkBase/src/demos/Scykc5TileManagerV2.cpp
     CourseworkBase/src/demos/PowerUp.cpp
     CourseworkBase/src/demos/SaveManager.cpp
     CourseworkBase/src/demos/NameEntryState.cpp
+    CourseworkBase/src/demos/HowToPlayState.cpp
 
     # Advanced demo source files
     CourseworkBase/src/demos/advanced/DraggingDemo.cpp
@@ -77,6 +79,17 @@ set(SOURCE_FILES
 
 add_executable(SDL2_App ${SOURCE_FILES})
 target_link_libraries(SDL2_App ${SDL2_LIBRARY} ${SDL2_TTF_LIBRARY} ${SDL2_IMAGE_LIBRARY})
+
+add_executable(GameplayLogicTests
+    tests/GameplayLogicTests.cpp
+    CourseworkBase/src/demos/GameplayLogic.cpp
+)
+target_include_directories(GameplayLogicTests PRIVATE
+    ${PROJECT_SOURCE_DIR}/CourseworkBase
+    ${PROJECT_SOURCE_DIR}/CourseworkBase/include
+    ${PROJECT_SOURCE_DIR}/CourseworkBase/include/framework
+    ${PROJECT_SOURCE_DIR}/CourseworkBase/include/demos
+)
 
 add_custom_command(TARGET SDL2_App PRE_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory

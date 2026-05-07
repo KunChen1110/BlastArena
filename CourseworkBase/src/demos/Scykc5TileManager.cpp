@@ -5,9 +5,9 @@ Scykc5TileManager::Scykc5TileManager()
     : TileManager(TILE_SIZE, TILE_SIZE, COLS, ROWS)
 {
     image         = ImageManager::loadImage("resources/wall.png",        true);
-    m_imgEarth    = ImageManager::loadImage("resources/tile_earth.png",  true);
     m_imgGrass    = ImageManager::loadImage("resources/tile_grass.png",  true);
-    m_imgFenceObj = ImageManager::loadImage("resources/fence_sprite.png", true);
+    m_imgStone    = ImageManager::loadImage("resources/stone.png",       true);
+    m_imgFenceObj.load("resources/fence_sprite.png");
 }
 
 void Scykc5TileManager::virtDrawTileAt(
@@ -18,21 +18,17 @@ void Scykc5TileManager::virtDrawTileAt(
         int iStartPositionScreenY
     ) const{
         int value = getMapValue(iMapX, iMapY);
-        unsigned int colour;
-        
         int tw = getTileWidth();
         int th = getTileHeight();
-
-        // Deterministic per-tile floor choice: ~60% earth, ~40% grass
-        bool useGrass = ((iMapX * 2083 + iMapY * 739) % 5) >= 3;
-        const SimpleImage& floorImg = (useGrass && m_imgGrass.exists()) ? m_imgGrass : m_imgEarth;
 
         switch (value){
             case empty:
             case visited:
-                // Draw randomly chosen floor tile
-                if (floorImg.exists())
-                    floorImg.renderImage(pSurface, 0, 0,
+            case bomb_tile:
+            case powerup_power:
+                // Draw grass floor tile (bomb/powerup objects render on top)
+                if (m_imgGrass.exists())
+                    m_imgGrass.renderImage(pSurface, 0, 0,
                         iStartPositionScreenX, iStartPositionScreenY, tw, th);
                 else
                     pSurface->drawRectangle(
@@ -42,19 +38,33 @@ void Scykc5TileManager::virtDrawTileAt(
                 return;
 
             case wall:
-                pSurface->drawRectangle(
-                    iStartPositionScreenX, iStartPositionScreenY,
-                    iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
-                    0x202060);
-                image.renderImage(pSurface, 0, 0,
-                    iStartPositionScreenX, iStartPositionScreenY,
-                    image.getWidth(), image.getHeight());
+                if (image.exists())
+                    image.renderImageWithMask(pSurface, 0, 0,
+                        iStartPositionScreenX, iStartPositionScreenY,
+                        tw, th, 0xFF00FF);
+                else
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX, iStartPositionScreenY,
+                        iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+                        0x202060);
+                return;
+
+            case stone:
+                if (m_imgStone.exists())
+                    m_imgStone.renderImageWithMask(pSurface, 0, 0,
+                        iStartPositionScreenX, iStartPositionScreenY,
+                        tw, th, 0xFF00FF);
+                else
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX, iStartPositionScreenY,
+                        iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+                        0x505050);
                 return;
 
             case fence:
-                // Layer 1: floor tile underneath (same hash as if it were empty)
-                if (floorImg.exists())
-                    floorImg.renderImage(pSurface, 0, 0,
+                // Layer 1: grass floor underneath
+                if (m_imgGrass.exists())
+                    m_imgGrass.renderImage(pSurface, 0, 0,
                         iStartPositionScreenX, iStartPositionScreenY, tw, th);
                 else
                     pSurface->drawRectangle(
@@ -63,9 +73,9 @@ void Scykc5TileManager::virtDrawTileAt(
                         0xC8A064);
                 // Layer 2: fence object sprite on top
                 if (m_imgFenceObj.exists())
-                    m_imgFenceObj.renderImageWithMask(pSurface, 0, 0,
-                        iStartPositionScreenX, iStartPositionScreenY, tw, th,
-                        0xFF00FF);
+                    m_imgFenceObj.render(pSurface,
+                        0, 0, m_imgFenceObj.getWidth(), m_imgFenceObj.getHeight(),
+                        iStartPositionScreenX, iStartPositionScreenY, tw, th);
                 else
                     pSurface->drawRectangle(
                         iStartPositionScreenX + 4, iStartPositionScreenY + 4,
@@ -73,11 +83,48 @@ void Scykc5TileManager::virtDrawTileAt(
                         0xA0522D);
                 return;
 
-            default:
+            case powerup_bomb:
+                // Green background
                 pSurface->drawRectangle(
                     iStartPositionScreenX, iStartPositionScreenY,
                     iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
-                    0x808080);
+                    0x00AA00);
+                // Yellow oval as bomb icon
+                pSurface->drawOval(
+                    iStartPositionScreenX + 5,
+                    iStartPositionScreenY + 5,
+                    iStartPositionScreenX + tw - 6,
+                    iStartPositionScreenY + th - 6,
+                    0xFFFF00);
+                return;
+
+            case powerup_speed:
+                // Blue background
+                pSurface->drawRectangle(
+                    iStartPositionScreenX, iStartPositionScreenY,
+                    iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+                    0x0055AA);
+                // White triangle as lightning bolt hint
+                pSurface->drawTriangle(
+                    iStartPositionScreenX + 5,
+                    iStartPositionScreenY + th - 5,
+                    iStartPositionScreenX + tw / 2,
+                    iStartPositionScreenY + 5,
+                    iStartPositionScreenX + tw - 5,
+                    iStartPositionScreenY + th - 5,
+                    0xFFFFFF);
+                return;
+
+            default:
+                // Draw grass floor for any unknown tile type
+                if (m_imgGrass.exists())
+                    m_imgGrass.renderImage(pSurface, 0, 0,
+                        iStartPositionScreenX, iStartPositionScreenY, tw, th);
+                else
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX, iStartPositionScreenY,
+                        iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+                        0x6B8E23);
                 return;
         }
 }
@@ -87,12 +134,18 @@ int Scykc5TileManager::getScreenXForTileX(int tileX) const
     return ROOM_LEFT + tileX * getTileWidth();
 }
 
-int Scykc5TileManager::getScreenYForTileY(int tileX) const
+int Scykc5TileManager::getScreenYForTileY(int tileY) const
 {
-    return ROOM_TOP + tileX * getTileHeight();
+    return ROOM_TOP + tileY * getTileHeight();
 }
 
 bool Scykc5TileManager::isWalkable(int tileX, int tileY) const {
     if (tileX<0 || tileX>=COLS || tileY<0 || tileY >=ROWS) return false;
-    return getMapValue(tileX,tileY) == empty || getMapValue(tileX,tileY) == visited; 
+    int val = getMapValue(tileX, tileY);
+    return val == empty || val == visited || val == powerup_bomb || val == powerup_speed || val == powerup_power;
+}
+
+void Scykc5TileManager::collectPowerUp(int tileX, int tileY, BaseEngine* engine, DrawingSurface* bgSurface)
+{
+    setAndRedrawMapValueAt(tileX, tileY, 0, engine, bgSurface);
 }

@@ -66,39 +66,39 @@ static char tileChar(int v)
     return '.';
 }
 
-bool SaveManager::saveLevel(const std::string& path, const int tiles[36 * 20])
+bool SaveManager::saveLevel(const std::string& path, const int tiles[18 * 10])
 {
     std::ofstream f(path.c_str());
     if (!f.is_open()) return false;
-    for (int y = 0; y < 20; y++)
+    for (int y = 0; y < 10; y++)
     {
-        for (int x = 0; x < 36; x++)
-            f << tileChar(tiles[y * 36 + x]);
+        for (int x = 0; x < 18; x++)
+            f << tileChar(tiles[y * 18 + x]);
         f << "\n";
     }
     return true;
 }
 
-bool SaveManager::loadLevel(const std::string& path, int tiles[36 * 20])
+bool SaveManager::loadLevel(const std::string& path, int tiles[18 * 10])
 {
     std::ifstream f(path.c_str());
     if (!f.is_open()) return false;
 
     std::string line;
     int y = 0;
-    while (y < 20 && std::getline(f, line))
+    while (y < 10 && std::getline(f, line))
     {
-        for (int x = 0; x < 36 && x < (int)line.size(); x++)
+        for (int x = 0; x < 18 && x < (int)line.size(); x++)
         {
             char c = line[(std::string::size_type)x];
             int v  = 0;
             if (c == '#') v = 1;
             else if (c == '*') v = 2;
-            tiles[y * 36 + x] = v;
+            tiles[y * 18 + x] = v;
         }
         y++;
     }
-    return (y == 20);
+    return (y == 10);
 }
 
 // ── Full Game State (binary) ──────────────────────────────────────────────────
@@ -116,5 +116,6 @@ bool SaveManager::loadGameState(const std::string& path, GameSnapshot& snap)
     std::ifstream f(path.c_str(), std::ios::binary);
     if (!f.is_open()) return false;
     f.read(reinterpret_cast<char*>(&snap), sizeof(GameSnapshot));
-    return f.good();
+    if (!f.good()) return false;
+    return snap.version == SNAPSHOT_VERSION;
 }

@@ -1,6 +1,6 @@
 #pragma once
 #include "DisplayableObject.h"
-#include "AnimationStrip.h"
+#include "AlphaImage.h"
 
 class Scykc5TileManager;
 class Scykc5Engine;
@@ -15,6 +15,8 @@ public:
     bool isFinished() const { return m_finished; }
     int  getTileX()   const { return m_tileX; }
     int  getTileY()   const { return m_tileY; }
+    int  getRange()   const { return m_range; }
+    void forceFinish()      { setVisible(false); m_finished = true; }
 
 private:
     void changeTileToScreen();
@@ -25,9 +27,12 @@ private:
     int m_tileY;
     int m_range;
 
-    AnimationStrip<3> m_pulseAnim;
+    AlphaImage m_frames[3];
+    int m_iFrame = 0;
+    int m_iLastFrameTime = 0;
+    static const int FRAME_MS = 200;
 
-    static const int BOMB_FUSE_MS = 1000;
+    static const int BOMB_FUSE_MS = 2500;
     int  m_placeTime = 0;
     bool m_finished  = false;
 };

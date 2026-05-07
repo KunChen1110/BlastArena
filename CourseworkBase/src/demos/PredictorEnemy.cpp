@@ -7,30 +7,29 @@
 
 PredictorEnemy::PredictorEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
                                int startTileX, int startTileY)
-    : Enemy(engine, tiles, player, startTileX, startTileY, 300)
+    // Medium speed: 70px / 350ms = 0.2 px/ms
+    : Enemy(engine, tiles, player, startTileX, startTileY, 70.0f / 350.0f)
     , m_lastObsPlayerX(-1)
     , m_lastObsPlayerY(-1)
     , m_playerVX(0)
     , m_playerVY(0)
 {
-    const std::string paths[3] = {
-        "resources/enemy3_0.png",
-        "resources/enemy3_1.png",
-        "resources/enemy3_2.png"
-    };
-    m_idleAnim.loadFrames(paths);
+    m_spriteSheet.load("resources/enemy3_sheet.png");
+    m_iBombCooldownMs = 3000;  // tactical: 3s cooldown
 }
 
 void PredictorEnemy::virtDoUpdate(int iCurrentTime)
 {
     if (!isVisible() || !m_bAlive) return;
     updatePixelLerp(iCurrentTime);
-    if (iCurrentTime < m_lastMoveTime + m_moveIntervalMs) return;
+
+    // Arrival-gated
+    if (m_bMoving) return;
 
     int pX = m_pPlayer->getTileX();
     int pY = m_pPlayer->getTileY();
 
-    // Observe player velocity
+    // Observe player velocity (computed each time we make a decision)
     if (m_lastObsPlayerX >= 0)
     {
         m_playerVX = pX - m_lastObsPlayerX;
@@ -39,20 +38,59 @@ void PredictorEnemy::virtDoUpdate(int iCurrentTime)
     m_lastObsPlayerX = pX;
     m_lastObsPlayerY = pY;
 
-    // BFS distance to player for adaptive lookahead
-    std::vector<std::pair<int,int>> directPath = computeBFSPath(m_tileX, m_tileY, pX, pY);
-    int dist = (directPath.size() > 0) ? (int)directPath.size() : 5;
-    int lookahead = std::min(dist / 2 + 1, 4);  // adaptive, max 4
+    // Priority 1: DODGE
+    if (isInDangerZone())
+    {
+        std::pair<int,int> safe = findSafeTile();
+        if (safe.first >= 0)
+        {
+            moveToTile(safe.first, safe.second, iCurrentTime);
+            return;
+        }
+    }
 
-    // Project player position
+    // Priority 2: ATTACK — bomb player if in range (only if we can escape)
+    if (canPlaceBomb(iCurrentTime) && isPlayerInBombRange() && hasSafeEscape())
+    {
+        requestPlaceBomb(iCurrentTime);
+        std::pair<int,int> safe = findSafeTile();
+        if (safe.first >= 0)
+            moveToTile(safe.first, safe.second, iCurrentTime);
+        return;
+    }
+
+    // Priority 3: CLEAR PATH — bomb fence that blocks path (only if we can escape)
+    if (canPlaceBomb(iCurrentTime))
+    {
+        std::pair<int,int> fenceDir = findFenceBlockingPath();
+        if ((fenceDir.first != 0 || fenceDir.second != 0) && hasSafeEscape())
+        {
+            requestPlaceBomb(iCurrentTime);
+            std::pair<int,int> safe = findSafeTile();
+            if (safe.first >= 0)
+                moveToTile(safe.first, safe.second, iCurrentTime);
+            return;
+        }
+    }
+
+    // Priority 4: INTERCEPT — predict where the player is heading (danger-aware)
+    std::vector<std::pair<int,int>> directPath = computeBFSPath(m_tileX, m_tileY, pX, pY, true);
+    if (directPath.size() < 2)
+        directPath = computeBFSPath(m_tileX, m_tileY, pX, pY, false);
+
+    int dist = (directPath.size() > 0) ? (int)directPath.size() : 5;
+    int lookahead = std::min(dist / 2 + 1, 4);
+
     int projX = pX + m_playerVX * lookahead;
     int projY = pY + m_playerVY * lookahead;
     projX = std::max(0, std::min(projX, COLS - 1));
     projY = std::max(0, std::min(projY, ROWS - 1));
 
-    // BFS to projected intercept position
+    // Try intercept path first (danger-aware), fall back to direct chase
     std::vector<std::pair<int,int>> interceptPath =
-        computeBFSPath(m_tileX, m_tileY, projX, projY);
+        computeBFSPath(m_tileX, m_tileY, projX, projY, true);
+    if (interceptPath.size() < 2)
+        interceptPath = computeBFSPath(m_tileX, m_tileY, projX, projY, false);
 
     std::vector<std::pair<int,int>>* pathToUse =
         (interceptPath.size() >= 2) ? &interceptPath : &directPath;
@@ -60,29 +98,29 @@ void PredictorEnemy::virtDoUpdate(int iCurrentTime)
     if (pathToUse->size() >= 2)
     {
         moveToTile((*pathToUse)[1].first, (*pathToUse)[1].second, iCurrentTime);
-        m_pEngine->checkPlayerCartCollision();
     }
     else
     {
-        // Fallback: try any open adjacent tile
+        // Fallback: any open adjacent tile, prefer safe ones
         const int dx[4] = {1, -1, 0, 0};
         const int dy[4] = {0, 0, 1, -1};
-        bool moved = false;
+        int fallbackX = -1, fallbackY = -1;
         for (int d = 0; d < 4; d++)
         {
             int nx = m_tileX + dx[d];
             int ny = m_tileY + dy[d];
             if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
-            int val = m_pTiles->getMapValue(nx, ny);
-            if (val != 1 && val != 2)
+            if (isTileWalkableForEnemy(nx, ny))
             {
-                moveToTile(nx, ny, iCurrentTime);
-                m_pEngine->checkPlayerCartCollision();
-                moved = true;
-                break;
+                if (isSafeToMoveTo(nx, ny))
+                {
+                    moveToTile(nx, ny, iCurrentTime);
+                    return;
+                }
+                if (fallbackX < 0) { fallbackX = nx; fallbackY = ny; }
             }
         }
-        if (!moved)
-            m_lastMoveTime = iCurrentTime;
+        if (fallbackX >= 0)
+            moveToTile(fallbackX, fallbackY, iCurrentTime);
     }
 }

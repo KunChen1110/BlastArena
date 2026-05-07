@@ -14,12 +14,17 @@ struct ScoreEntry
 // Enough data to reconstruct the exact mid-game state.
 struct GameSnapshot
 {
+    int version;
+
     int playerTileX;
     int playerTileY;
+    int playerScreenX;
+    int playerScreenY;
+    bool playerMoving;
     int playerBombCount;
-    int playerMoveInterval;
+    int playerBombRange;
 
-    int tiles[36 * 20];   // full tile map
+    int tiles[18 * 10];   // full tile map
 
     int enemyCount;
     struct EnemyData
@@ -27,6 +32,11 @@ struct GameSnapshot
         int  type;   // 0=Random 1=Chaser 2=Predictor
         int  tileX;
         int  tileY;
+        int  targetTileX;
+        int  targetTileY;
+        int  screenX;
+        int  screenY;
+        bool moving;
         bool alive;
     } enemies[3];
 
@@ -40,6 +50,7 @@ struct GameSnapshot
 class SaveManager
 {
 public:
+    static const int SNAPSHOT_VERSION = 3;
     // ── High scores (text format) ──────────────────────────────────────────
     static bool saveHighScores(const std::string& path,
                                const std::vector<ScoreEntry>& scores);
@@ -49,9 +60,9 @@ public:
 
     // ── Level (text map format, same as LEVEL[] literal) ──────────────────
     static bool saveLevel(const std::string& path,
-                          const int tiles[36 * 20]);
+                          const int tiles[18 * 10]);
     static bool loadLevel(const std::string& path,
-                          int tiles[36 * 20]);
+                          int tiles[18 * 10]);
 
     // ── Full game state (binary format) ───────────────────────────────────
     static bool saveGameState(const std::string& path,

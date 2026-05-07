@@ -1,0 +1,70 @@
+#include "GameplayLogic.h"
+
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+namespace
+{
+    void expect(bool condition, const char* message)
+    {
+        if (!condition)
+        {
+            std::cerr << "FAIL: " << message << std::endl;
+            std::exit(1);
+        }
+    }
+
+    void testNearestTileUsesMovementBias()
+    {
+        GridPos centred = GameplayLogic::nearestTileForCentre(125.0f, 205.0f, 20, 100, 70, 18, 10);
+        GridPos left = GameplayLogic::nearestTileForCentre(160.0f, 205.0f, 20, 100, 70, 18, 10, {-1, 0});
+        GridPos right = GameplayLogic::nearestTileForCentre(160.0f, 205.0f, 20, 100, 70, 18, 10, {1, 0});
+        expect(centred.x == 1 && centred.y == 1, "tile centre should map back to its own tile");
+        expect(left.x == 1 && left.y == 1, "equal-distance point should bias to previous tile");
+        expect(right.x == 2 && right.y == 1, "equal-distance point should bias to movement direction");
+    }
+
+    void testOccupiedTilesIncludePartialOverlap()
+    {
+        PixelRect rect = {80.0f, 100.0f, 70.0f, 70.0f};
+        std::vector<GridPos> occupied = GameplayLogic::occupiedTiles(rect, 20, 100, 70, 18, 10);
+        expect(occupied.size() == 2, "rect crossing a vertical seam should occupy both tiles");
+        expect(occupied[0] == GridPos{0, 0}, "first occupied tile mismatch");
+        expect(occupied[1] == GridPos{1, 0}, "second occupied tile mismatch");
+    }
+
+    void testBlastHitsAnyOccupiedTile()
+    {
+        PixelRect rect = {80.0f, 100.0f, 70.0f, 70.0f};
+        std::vector<GridPos> blastTiles;
+        blastTiles.push_back(GridPos{1, 0});
+        expect(GameplayLogic::blastHitsRect(blastTiles, rect, 20, 100, 70, 18, 10),
+               "blast should hit rect when any occupied tile overlaps");
+    }
+
+    void testClockFormatting()
+    {
+        expect(GameplayLogic::formatClock(0) == "00:00", "zero seconds should format as 00:00");
+        expect(GameplayLogic::formatClock(165) == "02:45", "165 seconds should format as 02:45");
+        expect(GameplayLogic::formatClock(-12) == "00:00", "negative seconds should clamp to 00:00");
+    }
+
+    void testVisibleHeartCountClamps()
+    {
+        expect(GameplayLogic::visibleHeartCount(-2, 3) == 0, "negative HP should draw no hearts");
+        expect(GameplayLogic::visibleHeartCount(2, 3) == 2, "current HP should draw matching hearts");
+        expect(GameplayLogic::visibleHeartCount(9, 3) == 3, "HP above max should cap at max hearts");
+    }
+}
+
+int main()
+{
+    testNearestTileUsesMovementBias();
+    testOccupiedTilesIncludePartialOverlap();
+    testBlastHitsAnyOccupiedTile();
+    testClockFormatting();
+    testVisibleHeartCountClamps();
+    std::cout << "GameplayLogicTests passed" << std::endl;
+    return 0;
+}

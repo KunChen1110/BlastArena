@@ -1,0 +1,114 @@
+#include "header.h"
+#include "GameplayLogic.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+
+namespace
+{
+    static int clampInt(int value, int minValue, int maxValue)
+    {
+        return std::max(minValue, std::min(maxValue, value));
+    }
+}
+
+GridPos GameplayLogic::nearestTileForCentre(
+    float centreX,
+    float centreY,
+    int roomLeft,
+    int roomTop,
+    int tileSize,
+    int cols,
+    int rows,
+    MovementBias bias)
+{
+    // Bias by a quarter tile toward movement direction so that bomb placement
+    // and anchor detection favour the tile the player is heading into.
+    float biasedX = centreX + (float)bias.x * ((float)tileSize * 0.25f);
+    float biasedY = centreY + (float)bias.y * ((float)tileSize * 0.25f);
+
+    int tileX = (int)std::floor((biasedX - (float)roomLeft) / (float)tileSize);
+    int tileY = (int)std::floor((biasedY - (float)roomTop) / (float)tileSize);
+
+    GridPos out;
+    out.x = clampInt(tileX, 0, cols - 1);
+    out.y = clampInt(tileY, 0, rows - 1);
+    return out;
+}
+
+std::vector<GridPos> GameplayLogic::occupiedTiles(
+    const PixelRect& rect,
+    int roomLeft,
+    int roomTop,
+    int tileSize,
+    int cols,
+    int rows)
+{
+    std::vector<GridPos> out;
+
+    for (int ty = 0; ty < rows; ++ty)
+    {
+        float tileTop = (float)roomTop + (float)(ty * tileSize);
+        float tileBottom = tileTop + (float)tileSize;
+        float overlapTop = std::max(rect.y, tileTop);
+        float overlapBottom = std::min(rect.y + rect.h, tileBottom);
+        if (overlapBottom <= overlapTop) continue;
+
+        for (int tx = 0; tx < cols; ++tx)
+        {
+            float tileLeft = (float)roomLeft + (float)(tx * tileSize);
+            float tileRight = tileLeft + (float)tileSize;
+            float overlapLeft = std::max(rect.x, tileLeft);
+            float overlapRight = std::min(rect.x + rect.w, tileRight);
+            if (overlapRight <= overlapLeft) continue;
+
+            GridPos pos;
+            pos.x = tx;
+            pos.y = ty;
+            out.push_back(pos);
+        }
+    }
+
+    return out;
+}
+
+bool GameplayLogic::blastHitsRect(
+    const std::vector<GridPos>& blastTiles,
+    const PixelRect& rect,
+    int roomLeft,
+    int roomTop,
+    int tileSize,
+    int cols,
+    int rows)
+{
+    std::vector<GridPos> occupied = occupiedTiles(rect, roomLeft, roomTop, tileSize, cols, rows);
+    for (std::size_t i = 0; i < blastTiles.size(); ++i)
+    {
+        for (std::size_t j = 0; j < occupied.size(); ++j)
+        {
+            if (blastTiles[i] == occupied[j])
+                return true;
+        }
+    }
+    return false;
+}
+
+std::string GameplayLogic::formatClock(int totalSeconds)
+{
+    if (totalSeconds < 0)
+        totalSeconds = 0;
+
+    int minutes = totalSeconds / 60;
+    int seconds = totalSeconds % 60;
+    char buf[16];
+    snprintf(buf, sizeof(buf), "%02d:%02d", minutes, seconds);
+    return std::string(buf);
+}
+
+int GameplayLogic::visibleHeartCount(int currentHp, int maxHp)
+{
+    if (maxHp < 0)
+        maxHp = 0;
+    return clampInt(currentHp, 0, maxHp);
+}

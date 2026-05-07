@@ -1,10 +1,10 @@
 #include "header.h"
 #include "PowerUp.h"
 #include "Scykc5Engine.h"
-#include "Scykc5TileManagerV2.h"
+#include "Scykc5TileManager.h"
 
-PowerUp::PowerUp(Scykc5Engine* engine, Scykc5TileManagerV2* tiles, int tileX, int tileY, Type type)
-    : DisplayableObject(0, 0, engine, 35, 35)
+PowerUp::PowerUp(Scykc5Engine* engine, Scykc5TileManager* tiles, int tileX, int tileY, Type type)
+    : DisplayableObject(0, 0, engine, Scykc5TileManager::TILE_SIZE, Scykc5TileManager::TILE_SIZE)
     , m_pEngine(engine)
     , m_pTiles(tiles)
     , m_tileX(tileX)
@@ -13,10 +13,12 @@ PowerUp::PowerUp(Scykc5Engine* engine, Scykc5TileManagerV2* tiles, int tileX, in
     , m_iLastPulseTime(0)
     , m_bPulseOn(true)
 {
-    m_oImage = ImageManager::loadImage(
-        (type == ExtraBomb) ? "resources/powerup_bomb.png"
-                            : "resources/powerup_speed.png",
-        true);
+    if (type == ExtraBomb)
+        m_oImage.load("resources/powerup_bomb.png");
+    else if (type == SpeedBoost)
+        m_oImage.load("resources/powerup_speed.png");
+    else
+        m_oImage.load("resources/powerup_power.png");
     changeTileToScreen();
     setVisible(true);
 }
@@ -37,24 +39,23 @@ void PowerUp::virtDraw()
 
     if (m_oImage.exists() && m_bPulseOn)
     {
-        m_oImage.renderImageWithMask(
+        m_oImage.render(
             m_pEngine->getForegroundSurface(),
-            0, 0,
+            0, 0, m_oImage.getWidth(), m_oImage.getHeight(),
             m_iCurrentScreenX, m_iCurrentScreenY,
-            m_iDrawWidth, m_iDrawHeight,
-            0xFF00FF);
+            m_iDrawWidth, m_iDrawHeight);
     }
     else if (!m_oImage.exists())
     {
-        unsigned int color = (m_type == ExtraBomb) ? 0x00FF00 : 0x00AAFF;
+        unsigned int color = (m_type == ExtraBomb) ? 0x00FF00 : (m_type == SpeedBoost) ? 0x00AAFF : 0xFF8800;
         if (m_bPulseOn)
         {
             m_pEngine->drawForegroundRectangle(
                 m_iCurrentScreenX, m_iCurrentScreenY,
-                m_iCurrentScreenX + 34, m_iCurrentScreenY + 34, color);
+                m_iCurrentScreenX + m_iDrawWidth - 1, m_iCurrentScreenY + m_iDrawHeight - 1, color);
             m_pEngine->drawForegroundRectangle(
-                m_iCurrentScreenX + 3, m_iCurrentScreenY + 3,
-                m_iCurrentScreenX + 31, m_iCurrentScreenY + 31, 0x000000);
+                m_iCurrentScreenX + 5, m_iCurrentScreenY + 5,
+                m_iCurrentScreenX + m_iDrawWidth - 6, m_iCurrentScreenY + m_iDrawHeight - 6, 0x000000);
         }
     }
 }

@@ -1,11 +1,15 @@
 #pragma once
 #include "GameState.h"
+#include "AlphaImage.h"
+#include <memory>
 
 class PausedState : public GameState
 {
 public:
-    PausedState() {}
+    explicit PausedState(std::unique_ptr<GameState> suspended);
     ~PausedState() {}
+
+    std::unique_ptr<GameState> releaseSuspendedState();
 
     void onEnter(Scykc5Engine* engine) override;
     void onExit(Scykc5Engine* engine) override;
@@ -16,4 +20,8 @@ public:
     void onKeyDown(Scykc5Engine* engine, int iKeyCode) override;
     void onMouseDown(Scykc5Engine* engine, int btn, int x, int y) override;
     void update(Scykc5Engine* engine, int iCurrentTime) override;
+
+private:
+    std::unique_ptr<GameState> m_pSuspendedState;
+    AlphaImage m_imgPausePanel;
 };

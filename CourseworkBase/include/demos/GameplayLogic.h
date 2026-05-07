@@ -1,0 +1,62 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+struct GridPos
+{
+    int x;
+    int y;
+
+    bool operator==(const GridPos& other) const
+    {
+        return x == other.x && y == other.y;
+    }
+};
+
+struct PixelRect
+{
+    float x;
+    float y;
+    float w;
+    float h;
+};
+
+struct MovementBias
+{
+    int x;
+    int y;
+};
+
+namespace GameplayLogic
+{
+    GridPos nearestTileForCentre(
+        float centreX,
+        float centreY,
+        int roomLeft,
+        int roomTop,
+        int tileSize,
+        int cols,
+        int rows,
+        MovementBias bias = {0, 0});
+
+    std::vector<GridPos> occupiedTiles(
+        const PixelRect& rect,
+        int roomLeft,
+        int roomTop,
+        int tileSize,
+        int cols,
+        int rows);
+
+    bool blastHitsRect(
+        const std::vector<GridPos>& blastTiles,
+        const PixelRect& rect,
+        int roomLeft,
+        int roomTop,
+        int tileSize,
+        int cols,
+        int rows);
+
+    std::string formatClock(int totalSeconds);
+    int visibleHeartCount(int currentHp, int maxHp);
+}

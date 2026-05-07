@@ -1,11 +1,20 @@
 #pragma once
 #include "DisplayableObject.h"
-#include "AnimationStrip.h"
+#include "AlphaImage.h"
 #include <vector>
-#include <utility>
 
 class Scykc5Engine;
 class Scykc5TileManager;
+
+struct BlastTile
+{
+    int x, y;
+    enum Type {
+        CENTER,
+        ARM_UP, ARM_DOWN, ARM_LEFT, ARM_RIGHT,
+        END_UP, END_DOWN, END_LEFT, END_RIGHT
+    } type;
+};
 
 class Explosion : public DisplayableObject
 {
@@ -15,16 +24,20 @@ public:
     void virtDraw() override;
     void virtDoUpdate(int iCurrentTime) override;
 
-    //trigger() accept a set of coordinates of blast tiles and the explosion effect time from Scykc5Engine
-    void trigger(const std::vector<std::pair<int,int>>& blastTiles,int startTime);
+    void trigger(const std::vector<BlastTile>& blastTiles, int startTime);
 
 private:
     Scykc5Engine* m_pEngine;
     Scykc5TileManager* m_pTiles;
 
-    static const int EXPLOSION_MS = 480;  // 8 frames × 60ms
-    AnimationStrip<8> m_blastAnim;
-    std::vector<std::pair<int,int>> m_blastTiles;
+    static const int EXPLOSION_MS = 600;
+
+    // 9 directional RGBA images
+    AlphaImage m_imgCenter;
+    AlphaImage m_imgUp, m_imgDown, m_imgLeft, m_imgRight;
+    AlphaImage m_imgEndUp, m_imgEndDown, m_imgEndLeft, m_imgEndRight;
+
+    std::vector<BlastTile> m_blastTiles;
     int m_startTime = 0;
     bool m_active = false;
 };

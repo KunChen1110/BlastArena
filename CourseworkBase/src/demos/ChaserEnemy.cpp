@@ -6,62 +6,97 @@
 
 ChaserEnemy::ChaserEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
                          int startTileX, int startTileY)
-    : Enemy(engine, tiles, player, startTileX, startTileY, 280)
+    // Fastest enemy: 70px / 300ms = 0.233 px/ms
+    : Enemy(engine, tiles, player, startTileX, startTileY, 70.0f / 300.0f)
     , m_lastPlayerTileX(-1)
     , m_lastPlayerTileY(-1)
 {
-    const std::string paths[3] = {
-        "resources/enemy2_0.png",
-        "resources/enemy2_1.png",
-        "resources/enemy2_2.png"
-    };
-    m_idleAnim.loadFrames(paths);
+    m_spriteSheet.load("resources/enemy2_sheet.png");
+    m_iBombCooldownMs = 2000;  // aggressive: 2s cooldown
 }
 
 void ChaserEnemy::virtDoUpdate(int iCurrentTime)
 {
     if (!isVisible() || !m_bAlive) return;
     updatePixelLerp(iCurrentTime);
-    if (iCurrentTime < m_lastMoveTime + m_moveIntervalMs) return;
 
-    int playerTileX = m_pPlayer->getTileX();
-    int playerTileY = m_pPlayer->getTileY();
+    // Arrival-gated: wait until lerp finishes before making next decision
+    if (m_bMoving) return;
 
-    // Recompute BFS if player moved, no path cached, or path is consumed
-    if (playerTileX != m_lastPlayerTileX || playerTileY != m_lastPlayerTileY
-        || m_cachedPath.size() <= 1)
+    int pX = m_pPlayer->getTileX();
+    int pY = m_pPlayer->getTileY();
+
+    // Priority 1: DODGE — if standing in a bomb's blast zone, run to safety
+    if (isInDangerZone())
     {
-        m_cachedPath = computeBFSPath(m_tileX, m_tileY, playerTileX, playerTileY);
-        m_lastPlayerTileX = playerTileX;
-        m_lastPlayerTileY = playerTileY;
+        std::pair<int,int> safe = findSafeTile();
+        if (safe.first >= 0)
+        {
+            moveToTile(safe.first, safe.second, iCurrentTime);
+            return;
+        }
     }
 
-    // path[0] is current position, path[1] is next step
+    // Priority 2: ATTACK — if player is in bomb range, place bomb and retreat (only if we can escape)
+    if (canPlaceBomb(iCurrentTime) && isPlayerInBombRange() && hasSafeEscape())
+    {
+        requestPlaceBomb(iCurrentTime);
+        std::pair<int,int> safe = findSafeTile();
+        if (safe.first >= 0)
+            moveToTile(safe.first, safe.second, iCurrentTime);
+        return;
+    }
+
+    // Priority 3: CLEAR PATH — bomb fence that blocks path (only if we can escape)
+    if (canPlaceBomb(iCurrentTime))
+    {
+        std::pair<int,int> fenceDir = findFenceBlockingPath();
+        if ((fenceDir.first != 0 || fenceDir.second != 0) && hasSafeEscape())
+        {
+            requestPlaceBomb(iCurrentTime);
+            std::pair<int,int> safe = findSafeTile();
+            if (safe.first >= 0)
+                moveToTile(safe.first, safe.second, iCurrentTime);
+            return;
+        }
+    }
+
+    // Priority 4: CHASE — BFS toward player (danger-aware, recompute each step)
+    // Always recompute with danger avoidance since bomb positions change constantly
+    m_cachedPath = computeBFSPath(m_tileX, m_tileY, pX, pY, true);
+    // Fallback to unsafe path if no safe route
+    if (m_cachedPath.size() < 2)
+        m_cachedPath = computeBFSPath(m_tileX, m_tileY, pX, pY, false);
+    m_lastPlayerTileX = pX;
+    m_lastPlayerTileY = pY;
+
     if (m_cachedPath.size() >= 2)
     {
         moveToTile(m_cachedPath[1].first, m_cachedPath[1].second, iCurrentTime);
         m_cachedPath.erase(m_cachedPath.begin());
-        m_pEngine->checkPlayerCartCollision();
     }
     else
     {
-        // No path — fallback: try any open adjacent tile
+        // Fallback: any open adjacent tile, prefer safe ones
         const int dx[4] = {1, -1, 0, 0};
         const int dy[4] = {0, 0, 1, -1};
+        int fallbackX = -1, fallbackY = -1;
         for (int d = 0; d < 4; d++)
         {
             int nx = m_tileX + dx[d];
             int ny = m_tileY + dy[d];
             if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
-            int val = m_pTiles->getMapValue(nx, ny);
-            if (val != 1 && val != 2)
+            if (isTileWalkableForEnemy(nx, ny))
             {
-                moveToTile(nx, ny, iCurrentTime);
-                m_pEngine->checkPlayerCartCollision();
-                break;
+                if (isSafeToMoveTo(nx, ny))
+                {
+                    moveToTile(nx, ny, iCurrentTime);
+                    return;
+                }
+                if (fallbackX < 0) { fallbackX = nx; fallbackY = ny; }
             }
         }
-        if (m_lastMoveTime != iCurrentTime)
-            m_lastMoveTime = iCurrentTime;
+        if (fallbackX >= 0)
+            moveToTile(fallbackX, fallbackY, iCurrentTime);
     }
 }
