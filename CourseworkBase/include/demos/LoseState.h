@@ -2,11 +2,12 @@
 #include "GameState.h"
 #include "AlphaImage.h"
 #include "GameOutcome.h"
+#include <memory>
 
 class LoseState : public GameState
 {
 public:
-    explicit LoseState(const LoseSummary& summary = LoseSummary()) : m_summary(summary) {}
+    LoseState(const LoseSummary& summary, std::unique_ptr<GameState> suspended);
     ~LoseState() {}
 
     void onEnter(Scykc5Engine* engine) override;
@@ -21,6 +22,7 @@ public:
 
 private:
     LoseSummary m_summary;
+    std::unique_ptr<GameState> m_pSuspendedState;
     AlphaImage m_imgPanel;
 
     int panelX(Scykc5Engine* engine) const;
@@ -29,5 +31,4 @@ private:
     int panelH() const;
     bool isRetryButton(int x, int y, Scykc5Engine* engine) const;
     bool isMenuButton(int x, int y, Scykc5Engine* engine) const;
-    void drawDungeonBackdrop(Scykc5Engine* engine);
 };

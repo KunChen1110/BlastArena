@@ -109,7 +109,16 @@ void Scykc5Engine::transitionToWin(int score)
 
 void Scykc5Engine::transitionToLose(const LoseSummary& summary)
 {
-    setState(std::unique_ptr<GameState>(new LoseState(summary)));
+    if (!m_pCurrentState)
+        return;
+
+    pause();
+    std::unique_ptr<GameState> suspended = std::move(m_pCurrentState);
+    m_pPlayingState = nullptr;
+    m_pCurrentState = std::unique_ptr<GameState>(new LoseState(summary, std::move(suspended)));
+    m_pCurrentState->onEnter(this);
+    lockAndSetupBackground();
+    redrawDisplay();
 }
 
 void Scykc5Engine::transitionToHowToPlay()
@@ -164,6 +173,8 @@ void Scykc5Engine::virtMainLoopDoBeforeUpdate()
 bool Scykc5Engine::virtCheckForUpdateTime(void)
 {
     if (dynamic_cast<PausedState*>(m_pCurrentState.get()) != nullptr)
+        return false;
+    if (dynamic_cast<LoseState*>(m_pCurrentState.get()) != nullptr)
         return false;
     return BaseEngine::virtCheckForUpdateTime();
 }
