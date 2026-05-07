@@ -36,6 +36,12 @@ classes and maps the same ideas into simpler rules.
    corridors. Open maps make all shortest-path enemies eventually form a train,
    even with different personalities.
 
+5. The default map is intentionally dense.
+   `PlayingState::LEVEL` uses fixed stone pillars plus many destructible fences.
+   Each spawn has a small clear zone, but most routes require bombing through
+   blocks. This makes path choice, bomb timing, and enemy role differences more
+   visible than an open arena.
+
 ## Validation checklist
 
 - Place a bomb near an enemy: it should dodge, then be allowed to stop safely
@@ -46,3 +52,5 @@ classes and maps the same ideas into simpler rules.
   `PredictorEnemy` should often prefer side/intercept cells when available.
 - On an open map, some convergence is expected. On a denser map, the enemies
   should split more naturally because reachable target cells differ.
+- On the default dense map, check that the player at `(1,1)` and enemies at
+  `(16,1)`, `(1,8)`, and `(16,8)` can all move at the start.

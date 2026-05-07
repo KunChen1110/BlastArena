@@ -66,6 +66,12 @@ namespace GameplayLogic
 
     int manhattanDistance(GridPos a, GridPos b);
     bool shouldHoldPosition(int currentTime, int holdUntilTime, bool inDanger, bool moving);
+    bool levelRowsHaveWidth(const std::vector<std::string>& rows, int width);
+    int countLevelTiles(const std::vector<std::string>& rows, char tile);
+    bool spawnZoneIsClear(
+        const std::vector<std::string>& rows,
+        GridPos spawn,
+        const std::vector<GridPos>& requiredOffsets);
 
     std::string formatClock(int totalSeconds);
     int visibleHeartCount(int currentHp, int maxHp);

@@ -80,6 +80,56 @@ namespace
         expect(!GameplayLogic::shouldHoldPosition(1200, 2000, false, true),
                "actor should not hold while moving to a target");
     }
+
+    std::vector<std::string> denseLevel()
+    {
+        std::vector<std::string> rows;
+        rows.push_back("##################");
+        rows.push_back("#..**.*..*.**....#");
+        rows.push_back("#.#*#*#**#*#*#...#");
+        rows.push_back("#**..**..**..**..#");
+        rows.push_back("#.#*#.#**#.#*#...#");
+        rows.push_back("#.*..***..***..*.#");
+        rows.push_back("##.#*#.#**#*#.#..#");
+        rows.push_back("#.**..**..**..**.#");
+        rows.push_back("#...**.*..*.**...#");
+        rows.push_back("##################");
+        return rows;
+    }
+
+    void testDenseLevelShapeAndSpawnSafety()
+    {
+        std::vector<std::string> rows = denseLevel();
+        expect(GameplayLogic::levelRowsHaveWidth(rows, 18), "dense level rows should all be 18 cells wide");
+        int destructible = GameplayLogic::countLevelTiles(rows, '*');
+        expect(destructible >= 38, "dense level should contain enough destructible blocks");
+
+        std::vector<GridPos> topLeftOffsets;
+        topLeftOffsets.push_back(GridPos{0, 0});
+        topLeftOffsets.push_back(GridPos{1, 0});
+        topLeftOffsets.push_back(GridPos{0, 1});
+        std::vector<GridPos> topRightOffsets;
+        topRightOffsets.push_back(GridPos{0, 0});
+        topRightOffsets.push_back(GridPos{-1, 0});
+        topRightOffsets.push_back(GridPos{0, 1});
+        std::vector<GridPos> bottomLeftOffsets;
+        bottomLeftOffsets.push_back(GridPos{0, 0});
+        bottomLeftOffsets.push_back(GridPos{1, 0});
+        bottomLeftOffsets.push_back(GridPos{0, -1});
+        std::vector<GridPos> bottomRightOffsets;
+        bottomRightOffsets.push_back(GridPos{0, 0});
+        bottomRightOffsets.push_back(GridPos{-1, 0});
+        bottomRightOffsets.push_back(GridPos{0, -1});
+
+        expect(GameplayLogic::spawnZoneIsClear(rows, GridPos{1, 1}, topLeftOffsets),
+               "player spawn should have room to move");
+        expect(GameplayLogic::spawnZoneIsClear(rows, GridPos{16, 1}, topRightOffsets),
+               "top-right enemy spawn should have room to move");
+        expect(GameplayLogic::spawnZoneIsClear(rows, GridPos{1, 8}, bottomLeftOffsets),
+               "bottom-left enemy spawn should have room to move");
+        expect(GameplayLogic::spawnZoneIsClear(rows, GridPos{16, 8}, bottomRightOffsets),
+               "bottom-right enemy spawn should have room to move");
+    }
 }
 
 int main()
@@ -92,6 +142,7 @@ int main()
     testVisibleHeartCountClamps();
     testManhattanDistance();
     testTacticalHoldOnlyWhenSafeAndStill();
+    testDenseLevelShapeAndSpawnSafety();
     std::cout << "GameplayLogicTests passed" << std::endl;
     return 0;
 }

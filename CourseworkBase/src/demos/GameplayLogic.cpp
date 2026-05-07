@@ -117,6 +117,40 @@ bool GameplayLogic::shouldHoldPosition(int currentTime, int holdUntilTime, bool 
     return currentTime < holdUntilTime && !inDanger && !moving;
 }
 
+bool GameplayLogic::levelRowsHaveWidth(const std::vector<std::string>& rows, int width)
+{
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        if ((int)rows[i].size() != width)
+            return false;
+    return true;
+}
+
+int GameplayLogic::countLevelTiles(const std::vector<std::string>& rows, char tile)
+{
+    int count = 0;
+    for (std::size_t y = 0; y < rows.size(); ++y)
+        for (std::size_t x = 0; x < rows[y].size(); ++x)
+            if (rows[y][x] == tile)
+                ++count;
+    return count;
+}
+
+bool GameplayLogic::spawnZoneIsClear(
+    const std::vector<std::string>& rows,
+    GridPos spawn,
+    const std::vector<GridPos>& requiredOffsets)
+{
+    for (std::size_t i = 0; i < requiredOffsets.size(); ++i)
+    {
+        int x = spawn.x + requiredOffsets[i].x;
+        int y = spawn.y + requiredOffsets[i].y;
+        if (y < 0 || y >= (int)rows.size()) return false;
+        if (x < 0 || x >= (int)rows[y].size()) return false;
+        if (rows[y][x] != '.') return false;
+    }
+    return true;
+}
+
 std::string GameplayLogic::formatClock(int totalSeconds)
 {
     if (totalSeconds < 0)
