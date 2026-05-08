@@ -4,6 +4,7 @@
 #include "GameplayLogic.h"
 #include "SaveManager.h"
 #include <cstdio>
+#include <vector>
 
 namespace
 {
@@ -20,6 +21,92 @@ namespace
     int approxTextWidth(const std::string& text, int fontSize)
     {
         return (int)text.size() * fontSize * 3 / 5;
+    }
+
+    bool isNearWhite(DrawingSurface* surface, int x, int y)
+    {
+        unsigned int c = surface->rawGetPixel(x, y);
+        int r = (c >> 16) & 0xff;
+        int g = (c >> 8) & 0xff;
+        int b = c & 0xff;
+        return r > 245 && g > 245 && b > 245;
+    }
+
+    void replaceConnectedWhiteBackgroundWithBlack(DrawingSurface* surface)
+    {
+        if (surface == NULL)
+            return;
+
+        int w = surface->getSurfaceWidth();
+        int h = surface->getSurfaceHeight();
+        std::vector<unsigned char> seen((std::size_t)w * (std::size_t)h, 0);
+        std::vector<int> stack;
+
+        for (int x = 0; x < w; ++x)
+        {
+            if (isNearWhite(surface, x, 0)) stack.push_back(x);
+            if (isNearWhite(surface, x, h - 1)) stack.push_back((h - 1) * w + x);
+        }
+        for (int y = 0; y < h; ++y)
+        {
+            if (isNearWhite(surface, 0, y)) stack.push_back(y * w);
+            if (isNearWhite(surface, w - 1, y)) stack.push_back(y * w + (w - 1));
+        }
+
+        while (!stack.empty())
+        {
+            int idx = stack.back();
+            stack.pop_back();
+            if (idx < 0 || idx >= w * h || seen[(std::size_t)idx])
+                continue;
+
+            int x = idx % w;
+            int y = idx / w;
+            if (!isNearWhite(surface, x, y))
+                continue;
+
+            seen[(std::size_t)idx] = 1;
+            surface->rawSetPixel(x, y, 0x000000);
+
+            if (x > 0) stack.push_back(idx - 1);
+            if (x + 1 < w) stack.push_back(idx + 1);
+            if (y > 0) stack.push_back(idx - w);
+            if (y + 1 < h) stack.push_back(idx + w);
+        }
+
+        for (int y = 1; y < h - 1; ++y)
+        {
+            for (int x = 1; x < w - 1; ++x)
+            {
+                int idx = y * w + x;
+                if (!seen[(std::size_t)idx] && isNearWhite(surface, x, y))
+                {
+                    if (seen[(std::size_t)(idx - 1)]
+                        || seen[(std::size_t)(idx + 1)]
+                        || seen[(std::size_t)(idx - w)]
+                        || seen[(std::size_t)(idx + w)])
+                    {
+                        seen[(std::size_t)idx] = 1;
+                    }
+                }
+                if (seen[(std::size_t)idx])
+                    surface->rawSetPixel(x, y, 0x000000);
+            }
+        }
+    }
+
+    void drawCenteredText(
+        Scykc5Engine* engine,
+        const std::string& text,
+        int sourceCenterX,
+        int sourceY,
+        int fontSize,
+        unsigned int colour,
+        Font* font)
+    {
+        int scaledFontSize = scaledY(engine, fontSize);
+        int x = scaledX(engine, sourceCenterX) - approxTextWidth(text, scaledFontSize) / 2;
+        engine->drawBackgroundString(x, scaledY(engine, sourceY), text.c_str(), colour, font);
     }
 }
 
@@ -80,6 +167,7 @@ void WinState::drawBackground(Scykc5Engine* engine)
             engine->getBackgroundSurface(),
             0, 0, m_imgPanel.getWidth(), m_imgPanel.getHeight(),
             0, 0, w, h);
+        replaceConnectedWhiteBackgroundWithBlack(engine->getBackgroundSurface());
     }
     else
     {
@@ -93,28 +181,19 @@ void WinState::drawBackground(Scykc5Engine* engine)
     Font* savedFont = engine->getFont("resources/Cornerstone Regular.ttf", scaledY(engine, 26));
 
     char buf[64];
-    const int valueRight = scaledX(engine, 1210);
-    const int valueFontSize = scaledY(engine, 48);
+    const int valueCenterX = 1042;
+    const int valueFontSize = 48;
 
     std::string clock = GameplayLogic::formatClock(m_summary.elapsedSeconds);
-    engine->drawBackgroundString(
-        valueRight - approxTextWidth(clock, valueFontSize),
-        scaledY(engine, 395),
-        clock.c_str(), 0xf4d88f, valueFont);
+    drawCenteredText(engine, clock, valueCenterX, 398, valueFontSize, 0xf4d88f, valueFont);
 
     snprintf(buf, sizeof(buf), "%d / %d", m_summary.enemiesDefeated, m_summary.totalEnemies);
     std::string enemies = buf;
-    engine->drawBackgroundString(
-        valueRight - approxTextWidth(enemies, valueFontSize),
-        scaledY(engine, 480),
-        enemies.c_str(), 0xf4d88f, valueFont);
+    drawCenteredText(engine, enemies, valueCenterX, 482, valueFontSize, 0xf4d88f, valueFont);
 
     snprintf(buf, sizeof(buf), "%d", m_summary.score);
     std::string score = buf;
-    engine->drawBackgroundString(
-        valueRight - approxTextWidth(score, valueFontSize),
-        scaledY(engine, 565),
-        score.c_str(), 0xf4d88f, valueFont);
+    drawCenteredText(engine, score, valueCenterX, 566, valueFontSize, 0xf4d88f, valueFont);
 
     std::string nameDisplay;
     for (std::size_t i = 0; i < m_sName.size(); ++i)
@@ -126,10 +205,10 @@ void WinState::drawBackground(Scykc5Engine* engine)
     nameDisplay += "_";
 
     const int nameFontSize = scaledY(engine, 56);
-    int nameX = w / 2 - approxTextWidth(nameDisplay, nameFontSize) / 2;
+    int nameX = scaledX(engine, 768) - approxTextWidth(nameDisplay, nameFontSize) / 2;
     engine->drawBackgroundString(
         nameX,
-        scaledY(engine, 725),
+        scaledY(engine, 705),
         nameDisplay.c_str(), 0xf7f7f7, nameFont);
 
     if (m_bSaved)
