@@ -27,6 +27,12 @@ public:
     void trigger(const std::vector<BlastTile>& blastTiles, int startTime);
 
 private:
+    struct ActiveBurst
+    {
+        std::vector<BlastTile> tiles;
+        int startTime;
+    };
+
     Scykc5Engine* m_pEngine;
     Scykc5TileManager* m_pTiles;
 
@@ -37,7 +43,8 @@ private:
     AlphaImage m_imgUp, m_imgDown, m_imgLeft, m_imgRight;
     AlphaImage m_imgEndUp, m_imgEndDown, m_imgEndLeft, m_imgEndRight;
 
-    std::vector<BlastTile> m_blastTiles;
-    int m_startTime = 0;
+    std::vector<ActiveBurst> m_activeBursts;
     bool m_active = false;
+
+    void pruneExpiredBursts(int currentTime);
 };
