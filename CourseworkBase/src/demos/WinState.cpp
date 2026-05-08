@@ -181,19 +181,19 @@ void WinState::drawBackground(Scykc5Engine* engine)
     Font* savedFont = engine->getFont("resources/Cornerstone Regular.ttf", scaledY(engine, 26));
 
     char buf[64];
-    const int valueCenterX = 1042;
+    const int valueCenterX = 1018;
     const int valueFontSize = 48;
 
     std::string clock = GameplayLogic::formatClock(m_summary.elapsedSeconds);
-    drawCenteredText(engine, clock, valueCenterX, 398, valueFontSize, 0xf4d88f, valueFont);
+    drawCenteredText(engine, clock, valueCenterX, 382, valueFontSize, 0xf4d88f, valueFont);
 
     snprintf(buf, sizeof(buf), "%d / %d", m_summary.enemiesDefeated, m_summary.totalEnemies);
     std::string enemies = buf;
-    drawCenteredText(engine, enemies, valueCenterX, 482, valueFontSize, 0xf4d88f, valueFont);
+    drawCenteredText(engine, enemies, valueCenterX, 466, valueFontSize, 0xf4d88f, valueFont);
 
     snprintf(buf, sizeof(buf), "%d", m_summary.score);
     std::string score = buf;
-    drawCenteredText(engine, score, valueCenterX, 566, valueFontSize, 0xf4d88f, valueFont);
+    drawCenteredText(engine, score, valueCenterX, 550, valueFontSize, 0xf4d88f, valueFont);
 
     std::string nameDisplay;
     for (std::size_t i = 0; i < m_sName.size(); ++i)
