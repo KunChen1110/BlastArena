@@ -1,10 +1,13 @@
 #pragma once
 #include "GameState.h"
+#include "AlphaImage.h"
+#include "GameOutcome.h"
+#include <string>
 
 class WinState : public GameState
 {
 public:
-    explicit WinState(int score) : m_iScore(score) {}
+    explicit WinState(const WinSummary& summary);
     ~WinState() {}
 
     void onEnter(Scykc5Engine* engine) override;
@@ -18,5 +21,15 @@ public:
     void update(Scykc5Engine* engine, int iCurrentTime) override;
 
 private:
-    int m_iScore;
+    WinSummary m_summary;
+    AlphaImage m_imgPanel;
+    std::string m_sName;
+    bool m_bSaved = false;
+
+    static const int MAX_NAME_LEN = 10;
+
+    bool isMenuButton(int x, int y, Scykc5Engine* engine) const;
+    bool isPlayAgainButton(int x, int y, Scykc5Engine* engine) const;
+    void saveScore(Scykc5Engine* engine);
+    void redraw(Scykc5Engine* engine);
 };

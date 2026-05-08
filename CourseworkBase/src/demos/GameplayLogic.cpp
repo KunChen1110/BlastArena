@@ -229,3 +229,33 @@ bool GameplayLogic::shouldDrawDuringHitFlash(int currentTime, int flashUntilTime
     int interval = currentTime / flashIntervalMs;
     return (interval % 2) == 0;
 }
+
+int GameplayLogic::timeScoreForVictory(int elapsedSeconds)
+{
+    if (elapsedSeconds < 0)
+        elapsedSeconds = 0;
+
+    if (elapsedSeconds <= 60) return 1200;
+    if (elapsedSeconds <= 120) return 900;
+    if (elapsedSeconds <= 180) return 700;
+    if (elapsedSeconds <= 240) return 500;
+    if (elapsedSeconds <= 300) return 350;
+    return 200;
+}
+
+int GameplayLogic::victoryScore(
+    int elapsedSeconds,
+    int playerHealth,
+    int maxHealth,
+    int cratesDestroyed,
+    int enemiesDefeated)
+{
+    int health = visibleHeartCount(playerHealth, maxHealth);
+    int crates = std::max(0, cratesDestroyed);
+    int enemies = std::max(0, enemiesDefeated);
+
+    return timeScoreForVictory(elapsedSeconds)
+        + health * 350
+        + crates * 40
+        + enemies * 500;
+}

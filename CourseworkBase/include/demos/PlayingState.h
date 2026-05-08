@@ -92,4 +92,5 @@ private:
     void cleanupFinishedBombs(Scykc5Engine* engine);
     void refreshActorDrawOrder(Scykc5Engine* engine);
     LoseSummary buildLoseSummary(Scykc5Engine* engine) const;
+    WinSummary buildWinSummary(Scykc5Engine* engine) const;
 };

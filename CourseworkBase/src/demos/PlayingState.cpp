@@ -414,7 +414,7 @@ void PlayingState::update(Scykc5Engine* engine, int iCurrentTime)
     if (m_bPendingWin)
     {
         m_bPendingWin = false;
-        engine->transitionToWin(engine->getScore());
+        engine->transitionToWin(buildWinSummary(engine));
         return;
     }
 }
@@ -430,6 +430,28 @@ LoseSummary PlayingState::buildLoseSummary(Scykc5Engine* engine) const
         if (m_pEnemies[i] && !m_pEnemies[i]->isAlive())
             ++summary.enemiesDefeated;
     summary.cratesDestroyed = m_iCratesDestroyed;
+    return summary;
+}
+
+WinSummary PlayingState::buildWinSummary(Scykc5Engine* engine) const
+{
+    WinSummary summary;
+    summary.elapsedSeconds = (engine->getModifiedTime() - m_iStartTime) / 1000;
+    summary.totalEnemies = (int)m_pEnemies.size();
+    summary.enemiesDefeated = 0;
+    for (int i = 0; i < (int)m_pEnemies.size(); ++i)
+        if (m_pEnemies[i] && !m_pEnemies[i]->isAlive())
+            ++summary.enemiesDefeated;
+    summary.playerHealth = m_pPlayer ? m_pPlayer->getHealth() : 0;
+    summary.maxHealth = m_pPlayer ? m_pPlayer->getMaxHealth() : 3;
+    summary.cratesDestroyed = m_iCratesDestroyed;
+    summary.score = GameplayLogic::victoryScore(
+        summary.elapsedSeconds,
+        summary.playerHealth,
+        summary.maxHealth,
+        summary.cratesDestroyed,
+        summary.enemiesDefeated);
+    engine->setScore(summary.score);
     return summary;
 }
 

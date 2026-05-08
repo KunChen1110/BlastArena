@@ -83,4 +83,11 @@ namespace GameplayLogic
     int healthAfterDamage(int currentHp, int damage);
     LoseCause loseCauseForBombOwner(BombOwner owner);
     bool shouldDrawDuringHitFlash(int currentTime, int flashUntilTime, int flashIntervalMs);
+    int timeScoreForVictory(int elapsedSeconds);
+    int victoryScore(
+        int elapsedSeconds,
+        int playerHealth,
+        int maxHealth,
+        int cratesDestroyed,
+        int enemiesDefeated);
 }

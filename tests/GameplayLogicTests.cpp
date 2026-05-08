@@ -122,6 +122,23 @@ namespace
                "actor should draw after flash window ends");
     }
 
+    void testVictoryScoreRewardsFastHealthyDestructivePlay()
+    {
+        expect(GameplayLogic::timeScoreForVictory(45) > GameplayLogic::timeScoreForVictory(180),
+               "fast victories should receive a larger time bonus");
+        expect(GameplayLogic::timeScoreForVictory(999) == 200,
+               "slow victories should still receive a minimum time bonus");
+
+        int base = GameplayLogic::victoryScore(180, 1, 3, 4, 3);
+        int healthier = GameplayLogic::victoryScore(180, 3, 3, 4, 3);
+        int moreCrates = GameplayLogic::victoryScore(180, 1, 3, 9, 3);
+        int faster = GameplayLogic::victoryScore(60, 1, 3, 4, 3);
+
+        expect(healthier > base, "remaining health should increase victory score");
+        expect(moreCrates > base, "player-destroyed crates should increase victory score");
+        expect(faster > base, "shorter clear time should increase victory score");
+    }
+
     void testManhattanDistance()
     {
         expect(GameplayLogic::manhattanDistance(GridPos{1, 2}, GridPos{5, 0}) == 6,
@@ -203,6 +220,7 @@ int main()
     testClockFormatting();
     testVisibleHeartCountClamps();
     testDamageAndFlashHelpers();
+    testVictoryScoreRewardsFastHealthyDestructivePlay();
     testManhattanDistance();
     testTacticalHoldOnlyWhenSafeAndStill();
     testDenseLevelShapeAndSpawnSafety();

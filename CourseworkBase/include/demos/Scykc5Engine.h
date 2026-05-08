@@ -23,7 +23,7 @@ public:
     void setState(std::unique_ptr<GameState> s);
     void transitionToPlaying();
     void transitionToMenu();
-    void transitionToWin(int score = 0);
+    void transitionToWin(const WinSummary& summary = WinSummary());
     void transitionToLose(const LoseSummary& summary = LoseSummary());
     void transitionToPaused();
     void transitionToResume();
