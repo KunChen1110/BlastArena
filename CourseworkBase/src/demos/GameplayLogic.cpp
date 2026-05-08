@@ -250,7 +250,7 @@ int GameplayLogic::victoryScore(
     int cratesDestroyed,
     int enemiesDefeated)
 {
-    int health = visibleHeartCount(playerHealth, maxHealth);
+    int health = std::min(visibleHeartCount(playerHealth, maxHealth), 3);
     int crates = std::max(0, cratesDestroyed);
     int enemies = std::max(0, enemiesDefeated);
 

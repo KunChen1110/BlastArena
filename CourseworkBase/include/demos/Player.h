@@ -65,7 +65,7 @@ private:
 
     int m_bombCount = 1;
     int m_bombRange = 1;
-    static const int MAX_HEALTH = 3;
+    static const int MAX_HEALTH = 1000;
     static const int HIT_INVULN_MS = 1200;
     static const int HIT_FLASH_MS = 120;
     int m_iHealth = MAX_HEALTH;
