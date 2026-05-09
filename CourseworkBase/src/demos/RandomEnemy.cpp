@@ -88,29 +88,10 @@ void RandomEnemy::virtDoUpdate(int iCurrentTime)
     // enemy from collapsing into the same pursuit line as the smarter enemies.
     if (distanceToPlayer > 5)
     {
-        const int dx[4] = {1, -1, 0, 0};
-        const int dy[4] = {0, 0, 1, -1};
-        int startDir = rand() % 4;
-        int fallbackX = -1, fallbackY = -1;
-        for (int i = 0; i < 4; i++)
+        std::pair<int,int> fallback = chooseFallbackStep(true);
+        if (fallback.first >= 0)
         {
-            int d = (startDir + i) % 4;
-            int nx = m_tileX + dx[d];
-            int ny = m_tileY + dy[d];
-            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
-            if (isTileWalkableForEnemy(nx, ny))
-            {
-                if (isSafeToMoveTo(nx, ny))
-                {
-                    moveToTile(nx, ny, iCurrentTime);
-                    return;
-                }
-                if (fallbackX < 0) { fallbackX = nx; fallbackY = ny; }
-            }
-        }
-        if (fallbackX >= 0)
-        {
-            moveToTile(fallbackX, fallbackY, iCurrentTime);
+            moveToTile(fallback.first, fallback.second, iCurrentTime);
             return;
         }
     }
@@ -127,29 +108,8 @@ void RandomEnemy::virtDoUpdate(int iCurrentTime)
     }
     else
     {
-        // No path: try any open adjacent tile (wander), prefer safe tiles
-        const int dx[4] = {1, -1, 0, 0};
-        const int dy[4] = {0, 0, 1, -1};
-        int startDir = rand() % 4;
-        int fallbackX = -1, fallbackY = -1;
-        for (int i = 0; i < 4; i++)
-        {
-            int d = (startDir + i) % 4;
-            int nx = m_tileX + dx[d];
-            int ny = m_tileY + dy[d];
-            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
-            if (isTileWalkableForEnemy(nx, ny))
-            {
-                if (isSafeToMoveTo(nx, ny))
-                {
-                    moveToTile(nx, ny, iCurrentTime);
-                    return;
-                }
-                if (fallbackX < 0) { fallbackX = nx; fallbackY = ny; }
-            }
-        }
-        // All adjacent tiles are dangerous; move to any open one rather than standing still
-        if (fallbackX >= 0)
-            moveToTile(fallbackX, fallbackY, iCurrentTime);
+        std::pair<int,int> fallback = chooseFallbackStep(true);
+        if (fallback.first >= 0)
+            moveToTile(fallback.first, fallback.second, iCurrentTime);
     }
 }

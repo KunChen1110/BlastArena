@@ -100,26 +100,8 @@ void ChaserEnemy::virtDoUpdate(int iCurrentTime)
     }
     else
     {
-        // Fallback: any open adjacent tile, prefer safe ones
-        const int dx[4] = {1, -1, 0, 0};
-        const int dy[4] = {0, 0, 1, -1};
-        int fallbackX = -1, fallbackY = -1;
-        for (int d = 0; d < 4; d++)
-        {
-            int nx = m_tileX + dx[d];
-            int ny = m_tileY + dy[d];
-            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
-            if (isTileWalkableForEnemy(nx, ny))
-            {
-                if (isSafeToMoveTo(nx, ny))
-                {
-                    moveToTile(nx, ny, iCurrentTime);
-                    return;
-                }
-                if (fallbackX < 0) { fallbackX = nx; fallbackY = ny; }
-            }
-        }
-        if (fallbackX >= 0)
-            moveToTile(fallbackX, fallbackY, iCurrentTime);
+        std::pair<int,int> fallback = chooseFallbackStep(true);
+        if (fallback.first >= 0)
+            moveToTile(fallback.first, fallback.second, iCurrentTime);
     }
 }

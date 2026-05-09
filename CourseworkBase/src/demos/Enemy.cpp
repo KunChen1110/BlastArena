@@ -478,6 +478,55 @@ std::pair<int,int> Enemy::findStepTowardNearestBombableFence() const
     return std::make_pair(-1, -1);
 }
 
+std::pair<int,int> Enemy::chooseFallbackStep(bool preferSafe) const
+{
+    struct Candidate
+    {
+        int x;
+        int y;
+        bool safe;
+        bool backtrack;
+    };
+
+    const int dx[4] = {1, -1, 0, 0};
+    const int dy[4] = {0, 0, 1, -1};
+    int startDir = std::abs(m_tileX * 3 + m_tileY * 5 + m_lastMoveTime / 250) % 4;
+
+    std::vector<Candidate> candidates;
+    for (int i = 0; i < 4; ++i)
+    {
+        int d = (startDir + i) % 4;
+        int nx = m_tileX + dx[d];
+        int ny = m_tileY + dy[d];
+        if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+        if (!isTileWalkableForEnemy(nx, ny)) continue;
+
+        Candidate c;
+        c.x = nx;
+        c.y = ny;
+        c.safe = isSafeToMoveTo(nx, ny);
+        c.backtrack = (nx == m_lastTileX && ny == m_lastTileY);
+        candidates.push_back(c);
+    }
+
+    if (candidates.empty())
+        return std::make_pair(-1, -1);
+
+    for (int pass = 0; pass < 4; ++pass)
+    {
+        bool requireSafe = preferSafe && pass < 2;
+        bool avoidBacktrack = pass == 0 || pass == 1;
+        for (std::size_t i = 0; i < candidates.size(); ++i)
+        {
+            if (requireSafe && !candidates[i].safe) continue;
+            if (avoidBacktrack && candidates[i].backtrack && candidates.size() > 1) continue;
+            return std::make_pair(candidates[i].x, candidates[i].y);
+        }
+    }
+
+    return std::make_pair(candidates[0].x, candidates[0].y);
+}
+
 // Fetch active bomb data from the engine
 std::vector<BombInfo> Enemy::fetchBombs() const
 {

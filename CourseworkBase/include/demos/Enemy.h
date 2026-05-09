@@ -101,6 +101,9 @@ protected:
     // Find the next reachable tile toward a position where an obstacle can be bombed.
     // Returns current tile if already adjacent, or {-1,-1} if none.
     std::pair<int,int> findStepTowardNearestBombableFence() const;
+    // Fallback patrol step for unreachable goals; avoids immediate two-tile
+    // oscillation when another safe option exists.
+    std::pair<int,int> chooseFallbackStep(bool preferSafe = true) const;
 
     float m_fDrawX = 0.0f;
     float m_fDrawY = 0.0f;
