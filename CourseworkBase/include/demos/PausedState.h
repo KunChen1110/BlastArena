@@ -10,6 +10,8 @@ public:
     ~PausedState() {}
 
     std::unique_ptr<GameState> releaseSuspendedState();
+    std::unique_ptr<GameState> releaseSuspendedStateForResume() override;
+    bool freezesUpdateTime() const override { return true; }
 
     void onEnter(Scykc5Engine* engine) override;
     void onExit(Scykc5Engine* engine) override;

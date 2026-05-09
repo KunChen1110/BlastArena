@@ -3,6 +3,7 @@
 #include "Scykc5Engine.h"
 #include "GameplayLogic.h"
 #include "SaveManager.h"
+#include <algorithm>
 #include <cstdio>
 #include <vector>
 
@@ -95,7 +96,7 @@ namespace
         }
     }
 
-    void drawCenteredText(
+    void drawCenteredForegroundText(
         Scykc5Engine* engine,
         const std::string& text,
         int sourceCenterX,
@@ -106,7 +107,49 @@ namespace
     {
         int scaledFontSize = scaledY(engine, fontSize);
         int x = scaledX(engine, sourceCenterX) - approxTextWidth(text, scaledFontSize) / 2;
-        engine->drawBackgroundString(x, scaledY(engine, sourceY), text.c_str(), colour, font);
+        engine->drawForegroundString(x, scaledY(engine, sourceY), text.c_str(), colour, font);
+    }
+
+    void renderFireworkRegion(
+        Scykc5Engine* engine,
+        const AlphaImage& frame,
+        int dstX,
+        int dstY,
+        int dstW,
+        int dstH,
+        int opacity)
+    {
+        int screenW = engine->getWindowWidth();
+        int screenH = engine->getWindowHeight();
+        if (dstW <= 0 || dstH <= 0 || screenW <= 0 || screenH <= 0)
+            return;
+
+        int srcX = dstX * frame.getWidth() / screenW;
+        int srcY = dstY * frame.getHeight() / screenH;
+        int srcW = std::max(1, dstW * frame.getWidth() / screenW);
+        int srcH = std::max(1, dstH * frame.getHeight() / screenH);
+
+        frame.render(
+            engine->getBackgroundSurface(),
+            srcX, srcY, srcW, srcH,
+            dstX, dstY, dstW, dstH,
+            opacity);
+    }
+
+    void drawFireworkOverlay(Scykc5Engine* engine, const std::vector<AlphaImage>& frames, int frameIndex)
+    {
+        if (frames.empty())
+            return;
+
+        const AlphaImage& frame = frames[(std::size_t)frameIndex % frames.size()];
+        int w = engine->getWindowWidth();
+        int h = engine->getWindowHeight();
+        int sideW = std::max(120, scaledX(engine, 190));
+        int topH = std::max(70, scaledY(engine, 125));
+
+        renderFireworkRegion(engine, frame, 0, 0, sideW, h, 90);
+        renderFireworkRegion(engine, frame, w - sideW, 0, sideW, h, 90);
+        renderFireworkRegion(engine, frame, sideW, 0, w - sideW * 2, topH, 55);
     }
 }
 
@@ -118,14 +161,44 @@ WinState::WinState(const WinSummary& summary)
 
 void WinState::onEnter(Scykc5Engine* engine)
 {
-    (void)engine;
     m_imgPanel.load("resources/victory.png");
+    m_fireworkFrames.clear();
+    for (int i = 1; i <= 5; ++i)
+    {
+        char path[64];
+        snprintf(path, sizeof(path), "resources/win_fireworks%d.png", i);
+        AlphaImage frame;
+        frame.load(path);
+        if (frame.exists())
+            m_fireworkFrames.push_back(frame);
+    }
+    m_iFireworkFrame = 0;
+    m_iLastFireworkFrameTime = engine ? engine->getModifiedTime() : 0;
+    rebuildAnimatedBackgrounds(engine);
+    if (engine)
+        engine->switchAnimatedBackgroundSurface(m_iFireworkFrame);
 }
-void WinState::onExit(Scykc5Engine* engine)     { (void)engine; }
-void WinState::drawHUD(Scykc5Engine* engine)    { (void)engine; }
+void WinState::onExit(Scykc5Engine* engine)
+{
+    if (engine)
+        engine->resetPrimaryBackgroundSurface();
+}
+void WinState::drawHUD(Scykc5Engine* engine)
+{
+    drawScoreOverlay(engine);
+}
 void WinState::drawUnderneath(Scykc5Engine* engine) { (void)engine; }
 void WinState::update(Scykc5Engine* engine, int iCurrentTime)
-{ (void)engine; (void)iCurrentTime; }
+{
+    if (m_fireworkFrames.size() < 2)
+        return;
+    if (iCurrentTime - m_iLastFireworkFrameTime < 140)
+        return;
+    m_iLastFireworkFrameTime = iCurrentTime;
+    m_iFireworkFrame = (m_iFireworkFrame + 1) % (int)m_fireworkFrames.size();
+    engine->switchAnimatedBackgroundSurface(m_iFireworkFrame);
+    engine->redrawDisplay();
+}
 
 bool WinState::isMenuButton(int x, int y, Scykc5Engine* engine) const
 {
@@ -141,8 +214,27 @@ bool WinState::isPlayAgainButton(int x, int y, Scykc5Engine* engine) const
 
 void WinState::redraw(Scykc5Engine* engine)
 {
-    engine->lockAndSetupBackground();
     engine->redrawDisplay();
+}
+
+void WinState::rebuildAnimatedBackgrounds(Scykc5Engine* engine)
+{
+    if (!engine)
+        return;
+
+    int oldFrame = m_iFireworkFrame;
+    for (int i = 0; i < 5; ++i)
+    {
+        DrawingSurface* surface = engine->getAnimatedBackgroundSurface(i);
+        if (!surface)
+            continue;
+        engine->switchAnimatedBackgroundSurface(i);
+        m_iFireworkFrame = m_fireworkFrames.empty() ? 0 : i % (int)m_fireworkFrames.size();
+        surface->mySDLLockSurface();
+        drawBackground(engine);
+        surface->mySDLUnlockSurface();
+    }
+    m_iFireworkFrame = oldFrame;
 }
 
 void WinState::saveScore(Scykc5Engine* engine)
@@ -161,6 +253,15 @@ void WinState::drawBackground(Scykc5Engine* engine)
     int h = engine->getWindowHeight();
     engine->fillBackground(0x02070b);
 
+    if (!m_fireworkFrames.empty())
+    {
+        const AlphaImage& frame = m_fireworkFrames[(std::size_t)m_iFireworkFrame];
+        frame.render(
+            engine->getBackgroundSurface(),
+            0, 0, frame.getWidth(), frame.getHeight(),
+            0, 0, w, h);
+    }
+
     if (m_imgPanel.exists())
     {
         m_imgPanel.render(
@@ -176,6 +277,16 @@ void WinState::drawBackground(Scykc5Engine* engine)
         engine->drawBackgroundString(w / 2 - 230, 110, "YOU WIN!", 0xffcc22, fallbackTitle);
     }
 
+    drawFireworkOverlay(engine, m_fireworkFrames, m_iFireworkFrame);
+
+}
+
+void WinState::drawScoreOverlay(Scykc5Engine* engine)
+{
+    if (!engine)
+        return;
+
+    int w = engine->getWindowWidth();
     Font* valueFont = engine->getFont("resources/Cornerstone Regular.ttf", scaledY(engine, 48));
     Font* nameFont = engine->getFont("resources/Cornerstone Regular.ttf", scaledY(engine, 56));
     Font* savedFont = engine->getFont("resources/Cornerstone Regular.ttf", scaledY(engine, 26));
@@ -185,15 +296,15 @@ void WinState::drawBackground(Scykc5Engine* engine)
     const int valueFontSize = 48;
 
     std::string clock = GameplayLogic::formatClock(m_summary.elapsedSeconds);
-    drawCenteredText(engine, clock, valueCenterX, 382, valueFontSize, 0xf4d88f, valueFont);
+    drawCenteredForegroundText(engine, clock, valueCenterX, 382, valueFontSize, 0xf4d88f, valueFont);
 
     snprintf(buf, sizeof(buf), "%d / %d", m_summary.enemiesDefeated, m_summary.totalEnemies);
     std::string enemies = buf;
-    drawCenteredText(engine, enemies, valueCenterX, 466, valueFontSize, 0xf4d88f, valueFont);
+    drawCenteredForegroundText(engine, enemies, valueCenterX, 466, valueFontSize, 0xf4d88f, valueFont);
 
     snprintf(buf, sizeof(buf), "%d", m_summary.score);
     std::string score = buf;
-    drawCenteredText(engine, score, valueCenterX, 550, valueFontSize, 0xf4d88f, valueFont);
+    drawCenteredForegroundText(engine, score, valueCenterX, 550, valueFontSize, 0xf4d88f, valueFont);
 
     std::string nameDisplay;
     for (std::size_t i = 0; i < m_sName.size(); ++i)
@@ -206,13 +317,13 @@ void WinState::drawBackground(Scykc5Engine* engine)
 
     const int nameFontSize = scaledY(engine, 56);
     int nameX = scaledX(engine, 768) - approxTextWidth(nameDisplay, nameFontSize) / 2;
-    engine->drawBackgroundString(
+    engine->drawForegroundString(
         nameX,
         scaledY(engine, 705),
         nameDisplay.c_str(), 0xf7f7f7, nameFont);
 
     if (m_bSaved)
-        engine->drawBackgroundString(
+        engine->drawForegroundString(
             w / 2 - scaledX(engine, 80),
             scaledY(engine, 785),
             "SAVED", 0x73db45, savedFont);
@@ -243,7 +354,7 @@ void WinState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
     if (m_bSaved)
         return;
 
-    if (iKeyCode == SDLK_BACKSPACE)
+    if (iKeyCode == SDLK_BACKSPACE || iKeyCode == SDLK_DELETE)
     {
         if (!m_sName.empty())
             m_sName.pop_back();

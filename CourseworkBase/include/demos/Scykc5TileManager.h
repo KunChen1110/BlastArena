@@ -20,6 +20,8 @@ public:
         bomb_tile     = 6,
         powerup_power = 7,
         stone = 8,   // indestructible interior tile
+        switch_tile = 9,   // explosive-triggered mechanism
+        door_tile   = 10,  // locked passage opened by switch
     };
     Scykc5TileManager();
 
@@ -47,5 +49,7 @@ private:
     SimpleImage image;         // wall sprite (boundary)
     SimpleImage m_imgGrass;   // grass floor tile
     SimpleImage m_imgStone;   // indestructible interior tile
+    SimpleImage m_imgSwitch;  // bomb-triggered switch tile
+    SimpleImage m_imgDoor;    // locked door tile
     AlphaImage m_imgFenceObj;  // fence overlay sprite (RGBA for clean edges)
 };

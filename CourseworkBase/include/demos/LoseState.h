@@ -19,6 +19,7 @@ public:
     void onKeyDown(Scykc5Engine* engine, int iKeyCode) override;
     void onMouseDown(Scykc5Engine* engine, int btn, int x, int y) override;
     void update(Scykc5Engine* engine, int iCurrentTime) override;
+    bool freezesUpdateTime() const override { return true; }
 
 private:
     LoseSummary m_summary;

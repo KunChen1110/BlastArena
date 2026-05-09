@@ -5,6 +5,7 @@
 
 class Scykc5Engine;
 class Scykc5TileManager;
+class Player;
 
 struct BlastTile
 {
@@ -25,6 +26,7 @@ public:
     void virtDoUpdate(int iCurrentTime) override;
 
     void trigger(const std::vector<BlastTile>& blastTiles, int startTime);
+    bool playerPixelOverlapsBlast(const Player& player, const std::vector<BlastTile>& blastTiles) const;
 
 private:
     struct ActiveBurst
@@ -47,4 +49,5 @@ private:
     bool m_active = false;
 
     void pruneExpiredBursts(int currentTime);
+    const AlphaImage* imageForType(BlastTile::Type type) const;
 };

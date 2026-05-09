@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Scykc5Engine.h"
 #include "Scykc5TileManager.h"
+#include "RedTintMapping.h"
 #include <cmath>
 
 Player::Player(Scykc5Engine* pEngine, Scykc5TileManager* pTiles)
@@ -29,12 +30,26 @@ void Player::virtDraw()
 
     if (m_spriteSheet.isLoaded())
     {
-        m_spriteSheet.render(
-            m_pEngine->getForegroundSurface(),
-            m_iCurrentScreenX,
-            m_iCurrentScreenY,
-            m_iDrawWidth,
-            m_iDrawHeight);
+        if (m_pEngine->getModifiedTime() < m_iFlashUntil)
+        {
+            RedTintMapping mapping(70);
+            m_spriteSheet.renderWithMapping(
+                m_pEngine->getForegroundSurface(),
+                m_iCurrentScreenX,
+                m_iCurrentScreenY,
+                m_iDrawWidth,
+                m_iDrawHeight,
+                &mapping);
+        }
+        else
+        {
+            m_spriteSheet.render(
+                m_pEngine->getForegroundSurface(),
+                m_iCurrentScreenX,
+                m_iCurrentScreenY,
+                m_iDrawWidth,
+                m_iDrawHeight);
+        }
     }
     else
     {
@@ -45,6 +60,19 @@ void Player::virtDraw()
             m_iCurrentScreenY + m_iDrawHeight - 1,
             0x2E8B57);
     }
+}
+
+bool Player::hasVisiblePixelAtScreen(int screenX, int screenY) const
+{
+    int ox = screenX - m_iCurrentScreenX;
+    int oy = screenY - m_iCurrentScreenY;
+    if (ox < 0 || oy < 0 || ox >= m_iDrawWidth || oy >= m_iDrawHeight)
+        return false;
+    if (m_spriteSheet.isLoaded())
+        return m_spriteSheet.hasVisiblePixelAtRenderedOffset(ox, oy, m_iDrawWidth, m_iDrawHeight);
+    PixelRect feet = GameplayLogic::actorFootCollisionRect(getBoundsRect());
+    return (float)screenX >= feet.x && (float)screenX < feet.x + feet.w
+        && (float)screenY >= feet.y && (float)screenY < feet.y + feet.h;
 }
 
 void Player::resetToStart()

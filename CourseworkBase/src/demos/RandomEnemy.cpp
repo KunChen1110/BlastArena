@@ -6,11 +6,11 @@
 #include <cstdlib>
 
 RandomEnemy::RandomEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
-                         int startTileX, int startTileY)
+                         int startTileX, int startTileY, const char* spritePath)
     // Slowest enemy: 70px / 400ms = 0.175 px/ms
     : Enemy(engine, tiles, player, startTileX, startTileY, 70.0f / 400.0f)
 {
-    m_spriteSheet.load("resources/enemy1_sheet.png");
+    m_spriteSheet.load(spritePath);
     m_iBombCooldownMs = 4000;  // 4s cooldown
 }
 

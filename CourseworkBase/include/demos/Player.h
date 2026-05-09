@@ -41,10 +41,12 @@ public:
 
     int getPixelCentreX() const { return (int)(m_fDrawX + m_iDrawWidth / 2.0f); }
     int getPixelCentreY() const { return (int)(m_fDrawY + m_iDrawHeight / 2.0f); }
+    bool hasVisiblePixelAtScreen(int screenX, int screenY) const;
 
     bool isMoving() const { return m_bMoving; }
     PixelRect getBoundsRect() const { return PixelRect{m_fDrawX, m_fDrawY, (float)m_iDrawWidth, (float)m_iDrawHeight}; }
     std::vector<GridPos> getOccupiedTiles() const;
+    static const int DEFAULT_MAX_HEALTH = 3;
 
     // Bomb walk-through: player can walk off a bomb they just placed,
     // but once fully clear it becomes solid (classic Bomberman mechanic).
@@ -65,7 +67,7 @@ private:
 
     int m_bombCount = 1;
     int m_bombRange = 1;
-    static const int MAX_HEALTH = 1000;
+    static const int MAX_HEALTH = DEFAULT_MAX_HEALTH;
     static const int HIT_INVULN_MS = 1200;
     static const int HIT_FLASH_MS = 120;
     int m_iHealth = MAX_HEALTH;

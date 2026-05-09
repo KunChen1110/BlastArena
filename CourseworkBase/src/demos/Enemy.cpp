@@ -5,11 +5,33 @@
 #include "PlayingState.h"
 #include "Player.h"
 #include "Bomb.h"
+#include "RedTintMapping.h"
 #include <queue>
 #include <map>
 #include <algorithm>
 #include <cstring>
 #include <cmath>
+
+namespace
+{
+    bool isSolidBlastBlocker(int value)
+    {
+        return value == Scykc5TileManager::wall
+            || value == Scykc5TileManager::stone
+            || value == Scykc5TileManager::door_tile;
+    }
+
+    bool isBombableObstacle(int value)
+    {
+        return value == Scykc5TileManager::fence
+            || value == Scykc5TileManager::switch_tile;
+    }
+
+    bool blocksBlastLine(int value)
+    {
+        return isSolidBlastBlocker(value) || isBombableObstacle(value);
+    }
+}
 
 Enemy::Enemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
              int startTileX, int startTileY, float pixelSpeed)
@@ -49,10 +71,22 @@ void Enemy::virtDraw()
 
     if (m_spriteSheet.isLoaded())
     {
-        m_spriteSheet.render(
-            m_pEngine->getForegroundSurface(),
-            m_iCurrentScreenX, m_iCurrentScreenY,
-            m_iDrawWidth, m_iDrawHeight);
+        if (m_pEngine->getModifiedTime() < m_iFlashUntil)
+        {
+            RedTintMapping mapping(72);
+            m_spriteSheet.renderWithMapping(
+                m_pEngine->getForegroundSurface(),
+                m_iCurrentScreenX, m_iCurrentScreenY,
+                m_iDrawWidth, m_iDrawHeight,
+                &mapping);
+        }
+        else
+        {
+            m_spriteSheet.render(
+                m_pEngine->getForegroundSurface(),
+                m_iCurrentScreenX, m_iCurrentScreenY,
+                m_iDrawWidth, m_iDrawHeight);
+        }
     }
     else
     {
@@ -71,10 +105,9 @@ bool Enemy::isTileWalkableForEnemy(int tx, int ty) const
     int val = m_pTiles->getMapValue(tx, ty);
     if (val == Scykc5TileManager::bomb_tile && isBombExempt(tx, ty))
         return true;
-    // Enemies cannot walk through walls, stones, fences, or bombs
-    return val != Scykc5TileManager::wall
-        && val != Scykc5TileManager::stone
-        && val != Scykc5TileManager::fence
+    // Enemies cannot walk through solid tiles, bombable obstacles, or bombs.
+    return !isSolidBlastBlocker(val)
+        && !isBombableObstacle(val)
         && val != Scykc5TileManager::bomb_tile;
 }
 
@@ -130,8 +163,9 @@ float Enemy::getHeatValue(int tx, int ty, const std::vector<BombInfo>& bombs) co
         int by = bombs[i].y;
         int range = bombs[i].range;
         int remainingMs = bombs[i].remainingMs;
+        int fuseMs = bombs[i].fuseMs > 0 ? bombs[i].fuseMs : Bomb::FUSE_MS;
         float urgency = remainingMs > 0
-            ? ((float)Bomb::FUSE_MS - (float)remainingMs) / (float)Bomb::FUSE_MS
+            ? ((float)fuseMs - (float)remainingMs) / (float)fuseMs
             : 1.0f;
         if (urgency < 0.15f) urgency = 0.15f;
 
@@ -146,7 +180,7 @@ float Enemy::getHeatValue(int tx, int ty, const std::vector<BombInfo>& bombs) co
             for (int cy = by + dy; cy != ty; cy += dy)
             {
                 int val = m_pTiles->getMapValue(bx, cy);
-                if (val == Scykc5TileManager::wall || val == Scykc5TileManager::stone || val == Scykc5TileManager::fence) { clear = false; break; }
+                if (blocksBlastLine(val)) { clear = false; break; }
             }
             if (clear) score += 80.0f * urgency;
         }
@@ -159,7 +193,7 @@ float Enemy::getHeatValue(int tx, int ty, const std::vector<BombInfo>& bombs) co
             for (int cx = bx + dx; cx != tx; cx += dx)
             {
                 int val = m_pTiles->getMapValue(cx, by);
-                if (val == Scykc5TileManager::wall || val == Scykc5TileManager::stone || val == Scykc5TileManager::fence) { clear = false; break; }
+                if (blocksBlastLine(val)) { clear = false; break; }
             }
             if (clear) score += 80.0f * urgency;
         }
@@ -305,6 +339,14 @@ void Enemy::setHealth(int health)
         die();
 }
 
+void Enemy::applyDifficultyTuning(int speedPercent, int bombCooldownPercent)
+{
+    if (speedPercent < 1) speedPercent = 1;
+    if (bombCooldownPercent < 1) bombCooldownPercent = 1;
+    m_fPixelSpeed = m_fPixelSpeed * (float)speedPercent / 100.0f;
+    m_iBombCooldownMs = m_iBombCooldownMs * bombCooldownPercent / 100;
+}
+
 bool Enemy::canPlaceBomb(int iCurrentTime) const
 {
     if (iCurrentTime - m_iLastBombTime < m_iBombCooldownMs) return false;
@@ -342,9 +384,7 @@ bool Enemy::isPlayerInBombRange() const
     while (cx != px || cy != py)
     {
         int val = m_pTiles->getMapValue(cx, cy);
-        if (val == Scykc5TileManager::wall
-            || val == Scykc5TileManager::stone
-            || val == Scykc5TileManager::fence)
+        if (blocksBlastLine(val))
             return false;
         cx += dx;
         cy += dy;
@@ -354,30 +394,29 @@ bool Enemy::isPlayerInBombRange() const
 
 std::pair<int,int> Enemy::findFenceBlockingPath() const
 {
-    // Use BFS-through-fences to find shortest conceptual path to player.
-    // If the first fence encountered on that path is adjacent to us, return direction to it.
+    // Use BFS through bombable obstacles to find the shortest conceptual path.
+    // If the first such obstacle is adjacent, return direction to it.
     typedef std::pair<int,int> Pos;
     std::vector<Pos> fullPath = computeBFSPathThroughFences(
         m_tileX, m_tileY, m_pPlayer->getTileX(), m_pPlayer->getTileY());
 
     if (fullPath.size() < 2) return std::make_pair(0, 0);
 
-    // Walk path and find first fence tile
+    // Walk path and find first bombable obstacle.
     for (int i = 1; i < (int)fullPath.size(); i++)
     {
         int val = m_pTiles->getMapValue(fullPath[i].first, fullPath[i].second);
-        if (val == Scykc5TileManager::fence) // fence (destructible)
+        if (isBombableObstacle(val))
         {
-            // Is this fence adjacent to our current position?
+            // Is this obstacle adjacent to our current position?
             int fdx = fullPath[i].first  - m_tileX;
             int fdy = fullPath[i].second - m_tileY;
             if (std::abs(fdx) + std::abs(fdy) == 1)
                 return std::make_pair(fdx, fdy);
             else
-                return std::make_pair(0, 0); // fence exists but not adjacent
+                return std::make_pair(0, 0); // obstacle exists but not adjacent
         }
-        // If the tile is blocked (wall), path shouldn't go through it
-        if (val == 1) break;
+        if (isSolidBlastBlocker(val)) break;
     }
     return std::make_pair(0, 0);
 }
@@ -388,20 +427,20 @@ std::pair<int,int> Enemy::findStepTowardNearestBombableFence() const
     const int dx[4] = {1, -1, 0, 0};
     const int dy[4] = {0, 0, 1, -1};
 
-    auto hasAdjacentFence = [&](int x, int y) -> bool
+    auto hasAdjacentBombableObstacle = [&](int x, int y) -> bool
     {
         for (int d = 0; d < 4; ++d)
         {
             int nx = x + dx[d];
             int ny = y + dy[d];
             if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
-            if (m_pTiles->getMapValue(nx, ny) == Scykc5TileManager::fence)
+            if (isBombableObstacle(m_pTiles->getMapValue(nx, ny)))
                 return true;
         }
         return false;
     };
 
-    if (hasAdjacentFence(m_tileX, m_tileY))
+    if (hasAdjacentBombableObstacle(m_tileX, m_tileY))
         return std::make_pair(m_tileX, m_tileY);
 
     std::queue<Pos> q;
@@ -415,7 +454,7 @@ std::pair<int,int> Enemy::findStepTowardNearestBombableFence() const
         Pos cur = q.front();
         q.pop();
 
-        if (cur != start && hasAdjacentFence(cur.first, cur.second))
+        if (cur != start && hasAdjacentBombableObstacle(cur.first, cur.second))
         {
             Pos step = cur;
             while (pred[step] != start)
@@ -468,7 +507,7 @@ bool Enemy::isTileDangerous(int tx, int ty,
             for (int cy = by + dy; cy != ty; cy += dy)
             {
                 int val = m_pTiles->getMapValue(bx, cy);
-                if (val == Scykc5TileManager::wall || val == Scykc5TileManager::stone || val == Scykc5TileManager::fence) { clear = false; break; }
+                if (blocksBlastLine(val)) { clear = false; break; }
             }
             if (clear) return true;
         }
@@ -481,7 +520,7 @@ bool Enemy::isTileDangerous(int tx, int ty,
             for (int cx = bx + dx; cx != tx; cx += dx)
             {
                 int val = m_pTiles->getMapValue(cx, by);
-                if (val == Scykc5TileManager::wall || val == Scykc5TileManager::stone || val == Scykc5TileManager::fence) { clear = false; break; }
+                if (blocksBlastLine(val)) { clear = false; break; }
             }
             if (clear) return true;
         }
@@ -605,6 +644,7 @@ bool Enemy::hasSafeEscape() const
     myBomb.y = m_tileY;
     myBomb.range = m_iBombRange;
     myBomb.remainingMs = Bomb::FUSE_MS;
+    myBomb.fuseMs = Bomb::FUSE_MS;
     bombs.push_back(myBomb);
 
     // How many tiles can we move within the bomb fuse time.
@@ -751,8 +791,9 @@ std::vector<std::pair<int,int>> Enemy::computeBFSPathThroughFences(
             Pos next = std::make_pair(nx, ny);
             if (predecessor.count(next)) continue;
             int val = m_pTiles->getMapValue(nx, ny);
-            // walls, stones, and bombs block; fences (destructible) don't
-            if (val == Scykc5TileManager::wall || val == Scykc5TileManager::stone || val == Scykc5TileManager::bomb_tile) continue;
+            // Solid tiles and bombs block; bombable obstacles are crossed
+            // conceptually so AI can choose where to bomb them.
+            if (isSolidBlastBlocker(val) || val == Scykc5TileManager::bomb_tile) continue;
             predecessor[next] = cur;
             if (next == goal) { found = true; break; }
             q.push(next);

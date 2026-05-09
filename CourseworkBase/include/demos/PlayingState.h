@@ -7,6 +7,7 @@
 #include "SaveManager.h"
 #include "AlphaImage.h"
 #include "LoseState.h"
+#include "GameMode.h"
 #include <vector>
 #include <utility>
 #include <algorithm>
@@ -18,7 +19,7 @@ class Scykc5Engine;
 class PlayingState : public GameState
 {
 public:
-    explicit PlayingState(bool loadFromSave = false);
+    explicit PlayingState(bool loadFromSave = false, GameModeConfig modeConfig = getGameModeConfig(GameMode::Hard));
     ~PlayingState();
 
     void onEnter(Scykc5Engine* engine) override;
@@ -30,6 +31,7 @@ public:
     void onKeyDown(Scykc5Engine* engine, int iKeyCode) override;
     void onMouseDown(Scykc5Engine* engine, int btn, int x, int y) override;
     void update(Scykc5Engine* engine, int iCurrentTime) override;
+    PlayingState* asPlayingState() override { return this; }
 
     // Game logic methods (called by Scykc5Engine forwards)
     void tryPlaceBomb(Scykc5Engine* engine, int tileX, int tileY);
@@ -74,6 +76,9 @@ private:
     AlphaImage m_imgHudHeart;
     AlphaImage m_imgHudTimer;
     AlphaImage m_imgHudEnemy;
+    GameModeConfig m_modeConfig;
+    int m_iFogRevealRadiusTiles = 0;
+    bool m_bSwitchActivated = false;
 
     // Deferred transitions: set inside update/collision callbacks,
     // processed at the end of update() to avoid destroying state mid-loop
@@ -93,4 +98,8 @@ private:
     void refreshActorDrawOrder(Scykc5Engine* engine);
     LoseSummary buildLoseSummary(Scykc5Engine* engine) const;
     WinSummary buildWinSummary(Scykc5Engine* engine) const;
+    void drawFogOverlay(Scykc5Engine* engine);
+    Enemy* createEnemyForMode(Scykc5Engine* engine, EnemyArchetype type, EnemySkin skin, int startTileX, int startTileY);
+    EnemyArchetype enemyTypeFromSnapshot(int type) const;
+    const char* spritePathForSkin(EnemySkin skin) const;
 };

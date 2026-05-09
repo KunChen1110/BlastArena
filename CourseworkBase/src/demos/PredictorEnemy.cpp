@@ -6,7 +6,7 @@
 #include <algorithm>
 
 PredictorEnemy::PredictorEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
-                               int startTileX, int startTileY)
+                               int startTileX, int startTileY, const char* spritePath)
     // Medium speed: 70px / 350ms = 0.2 px/ms
     : Enemy(engine, tiles, player, startTileX, startTileY, 70.0f / 350.0f)
     , m_lastObsPlayerX(-1)
@@ -14,7 +14,7 @@ PredictorEnemy::PredictorEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, P
     , m_playerVX(0)
     , m_playerVY(0)
 {
-    m_spriteSheet.load("resources/enemy3_sheet.png");
+    m_spriteSheet.load(spritePath);
     m_iBombCooldownMs = 3000;  // tactical: 3s cooldown
 }
 

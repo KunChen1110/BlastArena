@@ -68,6 +68,13 @@ namespace GameplayLogic
     PixelRect insetRect(const PixelRect& rect, float inset);
     PixelRect actorFootCollisionRect(const PixelRect& drawRect);
     bool rectsOverlap(const PixelRect& a, const PixelRect& b);
+    bool alphaMasksOverlap(
+        const std::vector<unsigned char>& a,
+        int aWidth,
+        int aHeight,
+        const std::vector<unsigned char>& b,
+        int bWidth,
+        int bHeight);
 
     int manhattanDistance(GridPos a, GridPos b);
     bool shouldHoldPosition(int currentTime, int holdUntilTime, bool inDanger, bool moving);

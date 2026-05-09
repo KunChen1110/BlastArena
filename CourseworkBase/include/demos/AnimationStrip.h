@@ -1,6 +1,5 @@
 #pragma once
-#include "SimpleImage.h"
-#include "ImageManager.h"
+#include "AlphaImage.h"
 #include <string>
 
 // Header-only template: manages N animation frames at a fixed frame rate.
@@ -23,7 +22,7 @@ public:
     void loadFrames(const std::string paths[N])
     {
         for (int i = 0; i < N; i++)
-            m_frames[i] = ImageManager::loadImage(paths[i], true);
+            m_frames[i].load(paths[i]);
     }
 
     // Advance the frame counter. Returns true if the frame changed.
@@ -49,15 +48,15 @@ public:
     bool isLoaded() const { return m_frames[0].exists(); }
 
     // Current frame image.
-    const SimpleImage& currentFrame() const { return m_frames[m_iFrame]; }
+    const AlphaImage& currentFrame() const { return m_frames[m_iFrame]; }
 
     // Direct indexed access — operator overload for template mark.
-    const SimpleImage& operator[](int idx) const { return m_frames[idx]; }
+    const AlphaImage& operator[](int idx) const { return m_frames[idx]; }
 
     int currentIndex() const { return m_iFrame; }
 
 private:
-    SimpleImage m_frames[N];
+    AlphaImage m_frames[N];
     int m_iFrameMs;
     int m_iFrame;
     int m_iLastFrameTime;

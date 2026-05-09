@@ -19,5 +19,11 @@ public:
     void update(Scykc5Engine* engine, int iCurrentTime) override;
 
 private:
-    AlphaImage m_bgImage;
+    AlphaImage m_skyLayer;
+    AlphaImage m_middleLayer;
+    AlphaImage m_topLayer;
+    int m_iSkyOffset = 0;
+    int m_iLastScrollTime = 0;
+
+    void drawScaledLayer(Scykc5Engine* engine, const AlphaImage& image, DrawingSurface* surface) const;
 };

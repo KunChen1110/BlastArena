@@ -35,13 +35,7 @@ set(SOURCE_FILES
     CourseworkBase/src/framework/SimpleImage.cpp
     CourseworkBase/src/framework/TileManager.cpp
 
-    # Demo source files
-    CourseworkBase/src/demos/BouncingBall.cpp
-    CourseworkBase/src/demos/BouncingBallMain.cpp
-    CourseworkBase/src/demos/SimpleDemo.cpp
-    CourseworkBase/src/demos/MazeDemoMain.cpp
-    CourseworkBase/src/demos/MazeDemoObject.cpp
-    CourseworkBase/src/demos/MazeDemoTileManager.cpp
+    # Game source files
     CourseworkBase/src/demos/Scykc5Engine.cpp
     CourseworkBase/src/demos/Scykc5TileManager.cpp
     CourseworkBase/src/demos/GameplayLogic.cpp
@@ -49,13 +43,14 @@ set(SOURCE_FILES
     CourseworkBase/src/demos/Player.cpp
     CourseworkBase/src/demos/Bomb.cpp
     CourseworkBase/src/demos/Explosion.cpp
-    CourseworkBase/src/demos/Cart.cpp
     CourseworkBase/src/demos/PlayingState.cpp
     CourseworkBase/src/demos/Enemy.cpp
     CourseworkBase/src/demos/RandomEnemy.cpp
     CourseworkBase/src/demos/ChaserEnemy.cpp
     CourseworkBase/src/demos/PredictorEnemy.cpp
     CourseworkBase/src/demos/MenuState.cpp
+    CourseworkBase/src/demos/ModeSelectionState.cpp
+    CourseworkBase/src/demos/HighScoreState.cpp
     CourseworkBase/src/demos/WinState.cpp
     CourseworkBase/src/demos/LoseState.cpp
     CourseworkBase/src/demos/PausedState.cpp
@@ -63,13 +58,6 @@ set(SOURCE_FILES
     CourseworkBase/src/demos/SaveManager.cpp
     CourseworkBase/src/demos/NameEntryState.cpp
     CourseworkBase/src/demos/HowToPlayState.cpp
-
-    # Advanced demo source files
-    CourseworkBase/src/demos/advanced/DraggingDemo.cpp
-    CourseworkBase/src/demos/advanced/FlashingDemo.cpp
-    CourseworkBase/src/demos/advanced/ImageMappingDemo.cpp
-    CourseworkBase/src/demos/advanced/StarfieldDemo.cpp
-    CourseworkBase/src/demos/advanced/ZoomingDemo.cpp
 )
 
 # Optional: Enable address sanitizer for debugging (comment out if not needed)
@@ -83,6 +71,7 @@ target_link_libraries(SDL2_App ${SDL2_LIBRARY} ${SDL2_TTF_LIBRARY} ${SDL2_IMAGE_
 add_executable(GameplayLogicTests
     tests/GameplayLogicTests.cpp
     CourseworkBase/src/demos/GameplayLogic.cpp
+    CourseworkBase/src/demos/SaveManager.cpp
 )
 target_include_directories(GameplayLogicTests PRIVATE
     ${PROJECT_SOURCE_DIR}/CourseworkBase

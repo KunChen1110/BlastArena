@@ -1,6 +1,6 @@
 #pragma once
 #include "DisplayableObject.h"
-#include "AlphaImage.h"
+#include "AnimationStrip.h"
 #include "GameOutcome.h"
 
 class Scykc5TileManager;
@@ -9,7 +9,7 @@ class Scykc5Engine;
 class Bomb : public DisplayableObject
 {
 public:
-    Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tileY, int range = 1, BombOwner owner = BombOwner::Player);
+    Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tileY, int range = 1, BombOwner owner = BombOwner::Player, int fuseMs = FUSE_MS);
     void virtDraw() override;
     void virtDoUpdate(int iCurrentTime) override;
 
@@ -17,6 +17,7 @@ public:
     int  getTileX()   const { return m_tileX; }
     int  getTileY()   const { return m_tileY; }
     int  getRange()   const { return m_range; }
+    int  getFuseMs()  const { return m_fuseMs; }
     BombOwner getOwner() const { return m_owner; }
     int  getRemainingFuseMs(int iCurrentTime) const;
     void forceFinish()      { setVisible(false); m_finished = true; }
@@ -32,11 +33,10 @@ private:
     int m_range;
     BombOwner m_owner;
 
-    AlphaImage m_frames[3];
-    int m_iFrame = 0;
-    int m_iLastFrameTime = 0;
+    AnimationStrip<3> m_frames;
     static const int FRAME_MS = 200;
 
     int  m_placeTime = 0;
+    int  m_fuseMs = FUSE_MS;
     bool m_finished  = false;
 };

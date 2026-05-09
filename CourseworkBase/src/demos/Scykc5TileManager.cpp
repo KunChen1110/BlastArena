@@ -7,6 +7,8 @@ Scykc5TileManager::Scykc5TileManager()
     image         = ImageManager::loadImage("resources/wall.png",        true);
     m_imgGrass    = ImageManager::loadImage("resources/tile_grass.png",  true);
     m_imgStone    = ImageManager::loadImage("resources/stone.png",       true);
+    m_imgSwitch   = ImageManager::loadImage("resources/switch_tile.png", true);
+    m_imgDoor     = ImageManager::loadImage("resources/door_tile.png",   true);
     m_imgFenceObj.load("resources/fence_sprite.png");
 }
 
@@ -59,6 +61,56 @@ void Scykc5TileManager::virtDrawTileAt(
                         iStartPositionScreenX, iStartPositionScreenY,
                         iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
                         0x505050);
+                return;
+
+            case switch_tile:
+                if (m_imgSwitch.exists())
+                    m_imgSwitch.renderImage(pSurface, 0, 0,
+                        iStartPositionScreenX, iStartPositionScreenY, tw, th);
+                else
+                {
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX, iStartPositionScreenY,
+                        iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+                        0x1c1c1c);
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX + 8, iStartPositionScreenY + 8,
+                        iStartPositionScreenX + tw - 9, iStartPositionScreenY + th - 9,
+                        0x4a3800);
+                    pSurface->drawOval(
+                        iStartPositionScreenX + 22, iStartPositionScreenY + 22,
+                        iStartPositionScreenX + tw - 23, iStartPositionScreenY + th - 23,
+                        0xd4a800);
+                }
+                return;
+
+            case door_tile:
+                if (m_imgDoor.exists())
+                    m_imgDoor.renderImage(pSurface, 0, 0,
+                        iStartPositionScreenX, iStartPositionScreenY, tw, th);
+                else
+                {
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX, iStartPositionScreenY,
+                        iStartPositionScreenX + tw - 1, iStartPositionScreenY + th - 1,
+                        0x4a1200);
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX + 8, iStartPositionScreenY + 8,
+                        iStartPositionScreenX + tw - 9, iStartPositionScreenY + th - 9,
+                        0x3a0e00);
+                    pSurface->drawRectangle(
+                        iStartPositionScreenX + 24, iStartPositionScreenY + 32,
+                        iStartPositionScreenX + tw - 25, iStartPositionScreenY + th - 17,
+                        0x8b2500);
+                    pSurface->drawOval(
+                        iStartPositionScreenX + 24, iStartPositionScreenY + 18,
+                        iStartPositionScreenX + tw - 25, iStartPositionScreenY + 42,
+                        0x8b2500);
+                    pSurface->drawOval(
+                        iStartPositionScreenX + 31, iStartPositionScreenY + 25,
+                        iStartPositionScreenX + tw - 32, iStartPositionScreenY + 41,
+                        0x3a0e00);
+                }
                 return;
 
             case fence:
@@ -142,6 +194,8 @@ int Scykc5TileManager::getScreenYForTileY(int tileY) const
 bool Scykc5TileManager::isWalkable(int tileX, int tileY) const {
     if (tileX<0 || tileX>=COLS || tileY<0 || tileY >=ROWS) return false;
     int val = getMapValue(tileX, tileY);
+    if (val == door_tile || val == switch_tile)
+        return false;
     return val == empty || val == visited || val == powerup_bomb || val == powerup_speed || val == powerup_power;
 }
 

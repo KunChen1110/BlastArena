@@ -1,5 +1,6 @@
 #pragma once
 #include "AlphaImage.h"
+#include "ImagePixelMapping.h"
 #include <string>
 
 // Header-only template: manages a sprite sheet with DIRS rows (directions)
@@ -61,6 +62,27 @@ public:
         int srcY = m_iDir   * m_iFrameH;
         m_image.render(pSurface, srcX, srcY, m_iFrameW, m_iFrameH,
                        iXTarget, iYTarget, iWidth, iHeight);
+    }
+
+    void renderWithMapping(DrawingSurface* pSurface,
+                           int iXTarget, int iYTarget,
+                           int iWidth, int iHeight,
+                           ImagePixelMapping* mapping) const
+    {
+        if (!m_image.exists()) return;
+        int srcX = m_iFrame * m_iFrameW;
+        int srcY = m_iDir   * m_iFrameH;
+        m_image.renderWithMapping(pSurface, srcX, srcY, m_iFrameW, m_iFrameH,
+                                  iXTarget, iYTarget, iWidth, iHeight, mapping);
+    }
+
+    bool hasVisiblePixelAtRenderedOffset(int offsetX, int offsetY, int width, int height) const
+    {
+        if (!m_image.exists()) return false;
+        int srcX = m_iFrame * m_iFrameW;
+        int srcY = m_iDir   * m_iFrameH;
+        return m_image.hasVisiblePixelAtRenderedOffset(
+            offsetX, offsetY, width, height, srcX, srcY, m_iFrameW, m_iFrameH);
     }
 
 private:

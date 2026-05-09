@@ -3,7 +3,7 @@
 #include "Scykc5Engine.h"
 #include "Scykc5TileManager.h"
 
-Bomb::Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tileY, int range, BombOwner owner)
+Bomb::Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tileY, int range, BombOwner owner, int fuseMs)
     : DisplayableObject(0, 0, pEngine, pTiles->getTileWidth(), pTiles->getTileHeight())
     , m_pEngine(pEngine)
     , m_pTiles(pTiles)
@@ -11,14 +11,19 @@ Bomb::Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tile
     , m_tileY(tileY)
     , m_range(range)
     , m_owner(owner)
+    , m_frames(FRAME_MS)
+    , m_fuseMs(fuseMs)
     , m_finished(false)
 {
-    m_frames[0].load("resources/bomb1.png");
-    m_frames[1].load("resources/bomb2.png");
-    m_frames[2].load("resources/bomb3.png");
+    const std::string framePaths[3] = {
+        "resources/bomb1.png",
+        "resources/bomb2.png",
+        "resources/bomb3.png"
+    };
+    m_frames.loadFrames(framePaths);
 
     m_placeTime = pEngine->getModifiedTime();
-    m_iLastFrameTime = m_placeTime;
+    m_frames.reset(m_placeTime);
     changeTileToScreen();
     setVisible(true);
 }
@@ -33,9 +38,9 @@ void Bomb::virtDraw()
 {
     if (!isVisible()) return;
 
-    if (m_frames[m_iFrame].exists())
+    if (m_frames.isLoaded())
     {
-        const AlphaImage& frame = m_frames[m_iFrame];
+        const AlphaImage& frame = m_frames.currentFrame();
         frame.render(
             m_pEngine->getForegroundSurface(),
             0, 0, frame.getWidth(), frame.getHeight(),
@@ -44,7 +49,7 @@ void Bomb::virtDraw()
     }
     else
     {
-        unsigned int col = (m_iFrame == 1) ? 0x708090 : 0x2F4F4F;
+        unsigned int col = (m_frames.currentIndex() == 1) ? 0x708090 : 0x2F4F4F;
         getEngine()->drawForegroundOval(
             m_iCurrentScreenX, m_iCurrentScreenY,
             m_iCurrentScreenX + m_iDrawWidth - 1,
@@ -63,7 +68,7 @@ void Bomb::virtDoUpdate(int iCurrentTime)
 {
     if (m_finished) return;
 
-    if (iCurrentTime - m_placeTime >= FUSE_MS)
+    if (iCurrentTime - m_placeTime >= m_fuseMs)
     {
         m_pEngine->explodeAt(m_tileX, m_tileY, m_range, m_owner);
         setVisible(false);
@@ -71,16 +76,14 @@ void Bomb::virtDoUpdate(int iCurrentTime)
         return;
     }
 
-    if (iCurrentTime - m_iLastFrameTime >= FRAME_MS)
+    if (m_frames.update(iCurrentTime))
     {
-        m_iFrame = (m_iFrame + 1) % 3;
-        m_iLastFrameTime = iCurrentTime;
         redrawDisplay();
     }
 }
 
 int Bomb::getRemainingFuseMs(int iCurrentTime) const
 {
-    int remaining = FUSE_MS - (iCurrentTime - m_placeTime);
+    int remaining = m_fuseMs - (iCurrentTime - m_placeTime);
     return remaining > 0 ? remaining : 0;
 }

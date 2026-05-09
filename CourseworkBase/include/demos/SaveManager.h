@@ -42,8 +42,27 @@ struct GameSnapshot
         int  health;
     } enemies[3];
 
+    int bombCount;
+    struct BombData
+    {
+        int tileX;
+        int tileY;
+        int range;
+        int owner;
+        int remainingFuseMs;
+    } bombs[16];
+
+    int powerUpCount;
+    struct PowerUpData
+    {
+        int tileX;
+        int tileY;
+        int type;
+    } powerUps[32];
+
     int score;
     int startTimeOffset;  // ms elapsed when saved
+    bool switchActivated;
 };
 
 // ── SaveManager ───────────────────────────────────────────────────────────────
@@ -52,7 +71,7 @@ struct GameSnapshot
 class SaveManager
 {
 public:
-    static const int SNAPSHOT_VERSION = 4;
+    static const int SNAPSHOT_VERSION = 6;
     // ── High scores (text format) ──────────────────────────────────────────
     static bool saveHighScores(const std::string& path,
                                const std::vector<ScoreEntry>& scores);

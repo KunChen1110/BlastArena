@@ -5,13 +5,13 @@
 #include "Player.h"
 
 ChaserEnemy::ChaserEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
-                         int startTileX, int startTileY)
+                         int startTileX, int startTileY, const char* spritePath)
     // Fastest enemy: 70px / 300ms = 0.233 px/ms
     : Enemy(engine, tiles, player, startTileX, startTileY, 70.0f / 300.0f)
     , m_lastPlayerTileX(-1)
     , m_lastPlayerTileY(-1)
 {
-    m_spriteSheet.load("resources/enemy2_sheet.png");
+    m_spriteSheet.load(spritePath);
     m_iBombCooldownMs = 2000;  // aggressive: 2s cooldown
 }
 

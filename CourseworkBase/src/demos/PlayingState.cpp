@@ -14,17 +14,26 @@
 #include <cmath>
 #include <string>
 
+const int PlayingState::UI_H;
+const int PlayingState::ROOM_MARGIN;
+const int PlayingState::COLS;
+const int PlayingState::ROWS;
+const int PlayingState::ROOM_LEFT;
+const int PlayingState::ROOM_TOP;
+const int PlayingState::ROOM_RIGHT;
+const int PlayingState::ROOM_BOTTOM;
+
 const char* PlayingState::LEVEL[10] =
 {
     "##################",
-    "#..**.*..*.**....#",
-    "#.#*#*#**#*#*#...#",
-    "#**..**..**..**..#",
-    "#.#*#.#**#.#*#...#",
-    "#.*..***..***..*.#",
-    "##.#*#.#**#*#.#..#",
-    "#.**..**..**..**.#",
-    "#...**.*..*.**...#",
+    "#..****.*..D.*...#",
+    "#.#*#*#*#*#.#*#*.#",
+    "#**..***.*.D**...#",
+    "#.#*#S#*#*#.#*#*.#",
+    "#***..**.*.D...**#",
+    "#.#*#*#*#*#.#*#*.#",
+    "#.*.**..*..D..*..#",
+    "#..*..#.*..#.....#",
     "##################"
 };
 
@@ -100,8 +109,9 @@ namespace
     }
 }
 
-PlayingState::PlayingState(bool loadFromSave)
+PlayingState::PlayingState(bool loadFromSave, GameModeConfig modeConfig)
     : m_bLoadFromSave(loadFromSave)
+    , m_modeConfig(modeConfig)
 {
 }
 
@@ -114,6 +124,8 @@ void PlayingState::onEnter(Scykc5Engine* engine)
     m_iStartTime = engine->getModifiedTime();
     m_oTiles.setTopLeftPositionOnScreen(ROOM_LEFT, ROOM_TOP);
     m_bHasLoadedSnapshot = false;
+    m_bSwitchActivated = false;
+    m_iFogRevealRadiusTiles = m_modeConfig.fogRevealRadiusTiles;
     m_imgHudPlayer.load("resources/HUD_play1.png");
     m_imgHudBomb.load("resources/HUD_bomb.png");
     m_imgHudHeart.load("resources/HUD_heart.png");
@@ -148,6 +160,8 @@ void PlayingState::onEnter(Scykc5Engine* engine)
                 value = isBorder ? Scykc5TileManager::wall : Scykc5TileManager::stone;
             }
             else if (c == '*') value = Scykc5TileManager::fence;
+            else if (c == 'S') value = Scykc5TileManager::switch_tile;
+            else if (c == 'D') value = Scykc5TileManager::door_tile;
             else value = 0;
             m_oTiles.setMapValue(x, y, value);
         }
@@ -174,6 +188,8 @@ void PlayingState::setupTileMap(Scykc5Engine* engine)
                 value = isBorder ? Scykc5TileManager::wall : Scykc5TileManager::stone;
             }
             else if (c == '*') value = Scykc5TileManager::fence;
+            else if (c == 'S') value = Scykc5TileManager::switch_tile;
+            else if (c == 'D') value = Scykc5TileManager::door_tile;
             else value = 0;
             m_oTiles.setMapValue(x, y, value);
         }
@@ -252,6 +268,8 @@ void PlayingState::drawHUD(Scykc5Engine* engine)
         drawSkull(engine, 1115, 25);
     snprintf(buf, sizeof(buf), "%d / %d", alive, total);
     engine->drawForegroundString(1170, 34, buf, 0xb8b8b8, hudFont);
+
+    drawFogOverlay(engine);
 }
 
 void PlayingState::drawUnderneath(Scykc5Engine* /*engine*/)
@@ -259,11 +277,100 @@ void PlayingState::drawUnderneath(Scykc5Engine* /*engine*/)
     // Nothing to draw underneath
 }
 
+void PlayingState::drawFogOverlay(Scykc5Engine* engine)
+{
+    if (!m_modeConfig.fogEnabled || !m_pPlayer)
+        return;
+
+    DrawingSurface* surface = engine->getForegroundSurface();
+    GridPos playerTile = { m_pPlayer->getTileX(), m_pPlayer->getTileY() };
+    const int tileSize = Scykc5TileManager::TILE_SIZE;
+    const int left = m_oTiles.getScreenXForTileX(0);
+    const int top = m_oTiles.getScreenYForTileY(0);
+    float centreX = (float)(left + playerTile.x * tileSize + tileSize / 2);
+    float centreY = (float)(top + playerTile.y * tileSize + tileSize / 2);
+    float radius = (float)m_iFogRevealRadiusTiles * (float)tileSize + (float)tileSize * 0.55f;
+    float radiusSquared = radius * radius;
+    float softEdge = (float)tileSize * 1.15f;
+    float fadeStart = radius - softEdge;
+    if (fadeStart < 1.0f)
+        fadeStart = 1.0f;
+
+    for (int y = ROOM_TOP; y <= ROOM_BOTTOM; ++y)
+    {
+        for (int x = ROOM_LEFT; x <= ROOM_RIGHT; ++x)
+        {
+            float dx = (float)x - centreX;
+            float dy = (float)y - centreY;
+            float distSquared = dx * dx + dy * dy;
+            if (distSquared <= fadeStart * fadeStart)
+                continue;
+
+            unsigned int c = surface->rawGetPixel(x, y);
+            int darkPercent = 7;
+            if (distSquared < radiusSquared)
+            {
+                float dist = std::sqrt(distSquared);
+                float t = (dist - fadeStart) / (radius - fadeStart);
+                if (t < 0.0f) t = 0.0f;
+                if (t > 1.0f) t = 1.0f;
+                darkPercent = 100 - (int)(t * 93.0f);
+            }
+            int r = ((c >> 16) & 0xff) * darkPercent / 100;
+            int g = ((c >> 8) & 0xff) * darkPercent / 100;
+            int bluePercent = std::min(100, darkPercent + 2);
+            int b = (c & 0xff) * bluePercent / 100;
+            surface->rawSetPixel(x, y, (unsigned int)((r << 16) | (g << 8) | b));
+        }
+    }
+}
+
+Enemy* PlayingState::createEnemyForMode(
+    Scykc5Engine* engine,
+    EnemyArchetype type,
+    EnemySkin skin,
+    int startTileX,
+    int startTileY)
+{
+    const char* spritePath = spritePathForSkin(skin);
+    Enemy* enemy = nullptr;
+    if (type == EnemyArchetype::Chaser)
+        enemy = new ChaserEnemy(engine, &m_oTiles, m_pPlayer, startTileX, startTileY, spritePath);
+    else if (type == EnemyArchetype::Predictor)
+        enemy = new PredictorEnemy(engine, &m_oTiles, m_pPlayer, startTileX, startTileY, spritePath);
+    else
+        enemy = new RandomEnemy(engine, &m_oTiles, m_pPlayer, startTileX, startTileY, spritePath);
+
+    enemy->applyDifficultyTuning(
+        m_modeConfig.enemySpeedPercent,
+        m_modeConfig.enemyBombCooldownPercent);
+    return enemy;
+}
+
+EnemyArchetype PlayingState::enemyTypeFromSnapshot(int type) const
+{
+    if (type == 1)
+        return EnemyArchetype::Chaser;
+    if (type == 2)
+        return EnemyArchetype::Predictor;
+    return EnemyArchetype::Random;
+}
+
+const char* PlayingState::spritePathForSkin(EnemySkin skin) const
+{
+    if (skin == EnemySkin::EnemyTwo)
+        return "resources/enemy2_sheet.png";
+    if (skin == EnemySkin::EnemyThree)
+        return "resources/enemy3_sheet.png";
+    return "resources/enemy1_sheet.png";
+}
+
 int PlayingState::setupObjects(Scykc5Engine* engine)
 {
     m_pEnemies.clear();
     m_pPowerUps.clear();
     m_pActiveBombs.clear();
+    m_pPlayerBombs.clear();
 
     engine->drawableObjectsChanged();
     engine->destroyOldObjects(true);
@@ -273,28 +380,39 @@ int PlayingState::setupObjects(Scykc5Engine* engine)
     m_pPlayer->setVisible(true);
     engine->storeObjectInArray(0, m_pPlayer);
     engine->notifyObjectsAboutKeys(true);
+    if (!m_bHasLoadedSnapshot)
+    {
+        m_pPlayer->setBombCount(m_modeConfig.playerStartBombCount);
+        m_pPlayer->setBombRange(m_modeConfig.playerStartBombRange);
+    }
 
     m_pExplosion = new Explosion(engine, &m_oTiles);
     m_pExplosion->setVisible(false);
     engine->storeObjectInArray(1, m_pExplosion);
 
-    RandomEnemy* re = new RandomEnemy(engine, &m_oTiles, m_pPlayer, 16, 8);
-    re->setVisible(true);
-    engine->storeObjectInArray(2, re);
-    m_pEnemies.push_back(re);
+    EnemyArchetype type0 = m_bHasLoadedSnapshot ? enemyTypeFromSnapshot(m_loadedSnapshot.enemies[0].type) : m_modeConfig.enemyType0;
+    EnemyArchetype type1 = m_bHasLoadedSnapshot ? enemyTypeFromSnapshot(m_loadedSnapshot.enemies[1].type) : m_modeConfig.enemyType1;
+    EnemyArchetype type2 = m_bHasLoadedSnapshot ? enemyTypeFromSnapshot(m_loadedSnapshot.enemies[2].type) : m_modeConfig.enemyType2;
 
-    ChaserEnemy* ce = new ChaserEnemy(engine, &m_oTiles, m_pPlayer, 16, 1);
-    ce->setVisible(true);
-    engine->storeObjectInArray(3, ce);
-    m_pEnemies.push_back(ce);
+    Enemy* e0 = createEnemyForMode(engine, type0, m_modeConfig.enemySkin0, 16, 1);
+    e0->setVisible(true);
+    engine->storeObjectInArray(2, e0);
+    m_pEnemies.push_back(e0);
 
-    PredictorEnemy* pe = new PredictorEnemy(engine, &m_oTiles, m_pPlayer, 1, 8);
-    pe->setVisible(true);
-    engine->storeObjectInArray(4, pe);
-    m_pEnemies.push_back(pe);
+    Enemy* e1 = createEnemyForMode(engine, type1, m_modeConfig.enemySkin1, 1, 7);
+    e1->setVisible(true);
+    engine->storeObjectInArray(3, e1);
+    m_pEnemies.push_back(e1);
+
+    Enemy* e2 = createEnemyForMode(engine, type2, m_modeConfig.enemySkin2, 15, 7);
+    e2->setVisible(true);
+    engine->storeObjectInArray(4, e2);
+    m_pEnemies.push_back(e2);
 
     if (m_bHasLoadedSnapshot)
     {
+        m_bSwitchActivated = m_loadedSnapshot.switchActivated;
+
         if (m_pPlayer)
         {
             m_pPlayer->setBombCount(m_loadedSnapshot.playerBombCount);
@@ -324,6 +442,33 @@ int PlayingState::setupObjects(Scykc5Engine* engine)
             else
                 e->setHealth(m_loadedSnapshot.enemies[i].health);
         }
+
+        for (int i = 0; i < m_loadedSnapshot.bombCount && i < 16; ++i)
+        {
+            const GameSnapshot::BombData& data = m_loadedSnapshot.bombs[i];
+            if (data.remainingFuseMs <= 0)
+                continue;
+            BombOwner owner = data.owner == (int)BombOwner::Enemy ? BombOwner::Enemy : BombOwner::Player;
+            Bomb* b = new Bomb(engine, &m_oTiles, data.tileX, data.tileY, data.range, owner, data.remainingFuseMs);
+            m_pActiveBombs.push_back(b);
+            if (owner == BombOwner::Player)
+                m_pPlayerBombs.push_back(b);
+            engine->appendObjectToArray(b);
+            m_oTiles.setMapValue(data.tileX, data.tileY, Scykc5TileManager::bomb_tile);
+        }
+
+        for (int i = 0; i < m_loadedSnapshot.powerUpCount && i < 32; ++i)
+        {
+            const GameSnapshot::PowerUpData& data = m_loadedSnapshot.powerUps[i];
+            PowerUp::Type type = PowerUp::ExtraBomb;
+            if (data.type == (int)PowerUp::SpeedBoost)
+                type = PowerUp::SpeedBoost;
+            else if (data.type == (int)PowerUp::BombPower)
+                type = PowerUp::BombPower;
+            spawnPowerUp(engine, data.tileX, data.tileY, type);
+        }
+
+        refreshActorDrawOrder(engine);
     }
 
     return 0;
@@ -378,8 +523,33 @@ void PlayingState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
             snap.enemies[i].alive = e->isAlive();
             snap.enemies[i].health = e->getHealth();
         }
+        snap.bombCount = 0;
+        for (int i = 0; i < (int)m_pActiveBombs.size() && snap.bombCount < 16; ++i)
+        {
+            Bomb* b = m_pActiveBombs[i];
+            if (!b || b->isFinished())
+                continue;
+            int out = snap.bombCount++;
+            snap.bombs[out].tileX = b->getTileX();
+            snap.bombs[out].tileY = b->getTileY();
+            snap.bombs[out].range = b->getRange();
+            snap.bombs[out].owner = (int)b->getOwner();
+            snap.bombs[out].remainingFuseMs = b->getRemainingFuseMs(engine->getModifiedTime());
+        }
+        snap.powerUpCount = 0;
+        for (int i = 0; i < (int)m_pPowerUps.size() && snap.powerUpCount < 32; ++i)
+        {
+            PowerUp* pu = m_pPowerUps[i];
+            if (!pu)
+                continue;
+            int out = snap.powerUpCount++;
+            snap.powerUps[out].tileX = pu->getTileX();
+            snap.powerUps[out].tileY = pu->getTileY();
+            snap.powerUps[out].type = (int)pu->getType();
+        }
         snap.score = engine->getScore();
         snap.startTimeOffset = engine->getModifiedTime() - m_iStartTime;
+        snap.switchActivated = m_bSwitchActivated;
 
         SaveManager::saveGameState(SaveManager::SAVE_PATH, snap);
         SaveManager::saveLevel("resources/saves/level.txt", snap.tiles);
@@ -400,8 +570,11 @@ void PlayingState::update(Scykc5Engine* engine, int iCurrentTime)
 {
     (void)iCurrentTime;
     checkPowerUpCollection(engine);
-    checkEnemyPowerUpCollection(engine);
+    if (m_modeConfig.enemyPowerUpsEnabled)
+        checkEnemyPowerUpCollection(engine);
     cleanupFinishedBombs(engine);
+    if (m_modeConfig.fogEnabled)
+        engine->redrawDisplay();
 
     // Process deferred state transitions AFTER the update loop completes,
     // so we never destroy PlayingState while iterating over its objects
@@ -462,10 +635,11 @@ void PlayingState::tryPlaceBomb(Scykc5Engine* engine, int tileX, int tileY)
     if (tileX < 0 || tileX >= COLS || tileY < 0 || tileY >= ROWS) return;
     int val = m_oTiles.getMapValue(tileX, tileY);
     if (val == Scykc5TileManager::wall || val == Scykc5TileManager::stone ||
-        val == Scykc5TileManager::fence || val == Scykc5TileManager::bomb_tile)
+        val == Scykc5TileManager::fence || val == Scykc5TileManager::switch_tile ||
+        val == Scykc5TileManager::door_tile || val == Scykc5TileManager::bomb_tile)
         return;
 
-    Bomb* b = new Bomb(engine, &m_oTiles, tileX, tileY, m_pPlayer ? m_pPlayer->getBombRange() : 1, BombOwner::Player);
+    Bomb* b = new Bomb(engine, &m_oTiles, tileX, tileY, m_pPlayer ? m_pPlayer->getBombRange() : 1, BombOwner::Player, m_modeConfig.bombFuseMs);
     m_pActiveBombs.push_back(b);
     m_pPlayerBombs.push_back(b);
     engine->appendObjectToArray(b);
@@ -506,7 +680,10 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
 
             int value = m_oTiles.getMapValue(nextTileX, nextTileY);
 
-            if (value == Scykc5TileManager::wall || value == Scykc5TileManager::stone) break;  // indestructible tiles stop blast
+            if (value == Scykc5TileManager::wall
+                || value == Scykc5TileManager::stone
+                || value == Scykc5TileManager::door_tile)
+                break;  // indestructible tiles stop blast
 
             BlastTile bt;
             bt.x = nextTileX;
@@ -519,13 +696,41 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
                 int peekY = tileY + dy[i] * (step + 1);
                 if (peekX < 0 || peekX >= COLS || peekY < 0 || peekY >= ROWS)
                     isLast = true;
-                else if (m_oTiles.getMapValue(peekX, peekY) == 1 || m_oTiles.getMapValue(peekX, peekY) == 2)
+                else if (m_oTiles.getMapValue(peekX, peekY) == Scykc5TileManager::wall
+                    || m_oTiles.getMapValue(peekX, peekY) == Scykc5TileManager::stone
+                    || m_oTiles.getMapValue(peekX, peekY) == Scykc5TileManager::door_tile
+                    || m_oTiles.getMapValue(peekX, peekY) == Scykc5TileManager::switch_tile
+                    || m_oTiles.getMapValue(peekX, peekY) == Scykc5TileManager::fence)
                     isLast = true;
             }
             bt.type = isLast ? endTypes[i] : armTypes[i];
 
+            if (value == Scykc5TileManager::switch_tile)
+            {
+                bt.type = endTypes[i];
+                blastTiles.push_back(bt);
+
+                if (!m_bSwitchActivated)
+                {
+                    m_bSwitchActivated = true;
+                    m_oTiles.setMapValue(nextTileX, nextTileY, Scykc5TileManager::empty);
+
+                    for (int row = 0; row < ROWS; ++row)
+                        for (int col = 0; col < COLS; ++col)
+                            if (m_oTiles.getMapValue(col, row) == Scykc5TileManager::door_tile)
+                                m_oTiles.setMapValue(col, row, Scykc5TileManager::empty);
+
+                    engine->lockBackgroundForDrawing();
+                    m_oTiles.drawAllTiles(engine, engine->getBackgroundSurface());
+                    engine->unlockBackgroundForDrawing();
+                    engine->redrawDisplay();
+                }
+
+                break;  // switch stops further blast in this direction
+            }
+
             // If this is a fence, it's always an end cap
-            if (value == 2)
+            if (value == Scykc5TileManager::fence)
             {
                 bt.type = endTypes[i];
                 blastTiles.push_back(bt);
@@ -534,11 +739,22 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
                     ++m_iCratesDestroyed;
                 {
                     int roll = rand() % 100;
-                    if (roll < 15)
+                    int extraCutoff = m_modeConfig.extraBombShare;
+                    int speedCutoff = extraCutoff + m_modeConfig.speedShare;
+                    int powerCutoff = speedCutoff + m_modeConfig.powerShare;
+                    int dropCutoff = m_modeConfig.powerUpDropPercent;
+                    if (powerCutoff > dropCutoff)
+                        powerCutoff = dropCutoff;
+                    if (speedCutoff > powerCutoff)
+                        speedCutoff = powerCutoff;
+                    if (extraCutoff > speedCutoff)
+                        extraCutoff = speedCutoff;
+
+                    if (roll < extraCutoff)
                         spawnPowerUp(engine, nextTileX, nextTileY, PowerUp::ExtraBomb);
-                    else if (roll < 25)
+                    else if (roll < speedCutoff)
                         spawnPowerUp(engine, nextTileX, nextTileY, PowerUp::SpeedBoost);
-                    else if (roll < 35)
+                    else if (roll < powerCutoff)
                         spawnPowerUp(engine, nextTileX, nextTileY, PowerUp::BombPower);
                 }
                 break;  // fence stops further blast in this direction
@@ -592,23 +808,14 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
     for (int i = 0; i < (int)toRemove.size(); i++)
         killEnemy(engine, toRemove[i]);
 
-    // Damage player if their anchor tile is in blast
-    if (m_pPlayer)
+    // Damage player only when opaque player pixels overlap opaque explosion pixels.
+    if (m_pPlayer && m_pExplosion && m_pExplosion->playerPixelOverlapsBlast(*m_pPlayer, blastTiles))
     {
-        int ptx = m_pPlayer->getTileX();
-        int pty = m_pPlayer->getTileY();
-        for (int i = 0; i < (int)blast.size(); ++i)
+        m_pPlayer->takeDamage(engine->getModifiedTime());
+        if (!m_pPlayer->isAlive())
         {
-            if (blast[i].x == ptx && blast[i].y == pty)
-            {
-                m_pPlayer->takeDamage(engine->getModifiedTime());
-                if (!m_pPlayer->isAlive())
-                {
-                    m_pendingLoseCause = GameplayLogic::loseCauseForBombOwner(owner);
-                    m_bPendingLose = true;
-                }
-                break;
-            }
+            m_pendingLoseCause = GameplayLogic::loseCauseForBombOwner(owner);
+            m_bPendingLose = true;
         }
     }
 
@@ -676,6 +883,7 @@ void PlayingState::killEnemy(Scykc5Engine* engine, Enemy* e)
 {
     engine->addScore(500);  // 500 points per enemy killed
     e->die();
+    m_iFogRevealRadiusTiles = fogRadiusAfterEnemyKill(m_modeConfig, m_iFogRevealRadiusTiles);
     engine->drawableObjectsChanged();
 
     // Win condition: all enemies dead — defer so we don't destroy state mid-loop.
@@ -742,10 +950,13 @@ void PlayingState::checkPowerUpCollection(Scykc5Engine* engine)
 
 void PlayingState::enemyPlaceBomb(Scykc5Engine* engine, int tileX, int tileY, int range)
 {
-    // Don't place on existing bomb tile
-    if (m_oTiles.getMapValue(tileX, tileY) == Scykc5TileManager::bomb_tile) return;
+    int val = m_oTiles.getMapValue(tileX, tileY);
+    if (val == Scykc5TileManager::wall || val == Scykc5TileManager::stone ||
+        val == Scykc5TileManager::fence || val == Scykc5TileManager::switch_tile ||
+        val == Scykc5TileManager::door_tile || val == Scykc5TileManager::bomb_tile)
+        return;
 
-    Bomb* b = new Bomb(engine, &m_oTiles, tileX, tileY, range, BombOwner::Enemy);
+    Bomb* b = new Bomb(engine, &m_oTiles, tileX, tileY, range, BombOwner::Enemy, m_modeConfig.bombFuseMs);
     m_pActiveBombs.push_back(b);
     engine->appendObjectToArray(b);
     refreshActorDrawOrder(engine);
@@ -838,6 +1049,7 @@ std::vector<BombInfo> PlayingState::getActiveBombInfo(int iCurrentTime) const
             info.y = b->getTileY();
             info.range = b->getRange();
             info.remainingMs = b->getRemainingFuseMs(iCurrentTime);
+            info.fuseMs = b->getFuseMs();
             result.push_back(info);
         }
     }

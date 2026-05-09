@@ -2,6 +2,7 @@
 #include "PowerUp.h"
 #include "Scykc5Engine.h"
 #include "Scykc5TileManager.h"
+#include "GlowMapping.h"
 
 PowerUp::PowerUp(Scykc5Engine* engine, Scykc5TileManager* tiles, int tileX, int tileY, Type type)
     : DisplayableObject(0, 0, engine, Scykc5TileManager::TILE_SIZE, Scykc5TileManager::TILE_SIZE)
@@ -37,11 +38,14 @@ void PowerUp::virtDraw()
 
     if (m_oImage.exists())
     {
-        m_oImage.render(
+        int pulse = 24 + (m_pEngine->getModifiedTime() / 120) % 18;
+        GlowMapping mapping(pulse);
+        m_oImage.renderWithMapping(
             m_pEngine->getForegroundSurface(),
             0, 0, m_oImage.getWidth(), m_oImage.getHeight(),
             m_iCurrentScreenX, m_iCurrentScreenY,
-            m_iDrawWidth, m_iDrawHeight);
+            m_iDrawWidth, m_iDrawHeight,
+            &mapping);
     }
     else if (!m_oImage.exists())
     {

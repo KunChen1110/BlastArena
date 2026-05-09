@@ -145,6 +145,28 @@ bool GameplayLogic::rectsOverlap(const PixelRect& a, const PixelRect& b)
            a.y + a.h > b.y;
 }
 
+bool GameplayLogic::alphaMasksOverlap(
+    const std::vector<unsigned char>& a,
+    int aWidth,
+    int aHeight,
+    const std::vector<unsigned char>& b,
+    int bWidth,
+    int bHeight)
+{
+    if (aWidth <= 0 || aHeight <= 0 || bWidth <= 0 || bHeight <= 0)
+        return false;
+    if ((int)a.size() < aWidth * aHeight || (int)b.size() < bWidth * bHeight)
+        return false;
+
+    int w = std::min(aWidth, bWidth);
+    int h = std::min(aHeight, bHeight);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+            if (a[y * aWidth + x] > 0 && b[y * bWidth + x] > 0)
+                return true;
+    return false;
+}
+
 int GameplayLogic::manhattanDistance(GridPos a, GridPos b)
 {
     return std::abs(a.x - b.x) + std::abs(a.y - b.y);

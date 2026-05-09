@@ -3,6 +3,7 @@
 #include "AlphaImage.h"
 #include "GameOutcome.h"
 #include <string>
+#include <vector>
 
 class WinState : public GameState
 {
@@ -23,6 +24,9 @@ public:
 private:
     WinSummary m_summary;
     AlphaImage m_imgPanel;
+    std::vector<AlphaImage> m_fireworkFrames;
+    int m_iFireworkFrame = 0;
+    int m_iLastFireworkFrameTime = 0;
     std::string m_sName;
     bool m_bSaved = false;
 
@@ -32,4 +36,6 @@ private:
     bool isPlayAgainButton(int x, int y, Scykc5Engine* engine) const;
     void saveScore(Scykc5Engine* engine);
     void redraw(Scykc5Engine* engine);
+    void rebuildAnimatedBackgrounds(Scykc5Engine* engine);
+    void drawScoreOverlay(Scykc5Engine* engine);
 };

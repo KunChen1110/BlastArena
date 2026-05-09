@@ -11,7 +11,7 @@ class Scykc5TileManager;
 class Player;
 
 // Lightweight bomb info for AI danger queries
-struct BombInfo { int x, y, range, remainingMs; };
+struct BombInfo { int x, y, range, remainingMs, fuseMs; };
 
 class Enemy : public DisplayableObject
 {
@@ -45,12 +45,12 @@ public:
     int getPixelCentreY() const { return (int)(m_fDrawY + m_iDrawHeight / 2.0f); }
     PixelRect getBoundsRect() const { return PixelRect{m_fDrawX, m_fDrawY, (float)m_iDrawWidth, (float)m_iDrawHeight}; }
 
-    // BFS pathfinding (avoids walls, fences, bombs)
+    // BFS pathfinding (avoids solid tiles, bombable obstacles, bombs)
     std::vector<std::pair<int,int>> computeBFSPath(
         int startX, int startY, int goalX, int goalY,
         bool avoidDanger = false) const;
 
-    // BFS pathfinding that can walk THROUGH fences (to find shortest conceptual path)
+    // BFS pathfinding that can walk through bombable obstacles for planning
     std::vector<std::pair<int,int>> computeBFSPathThroughFences(
         int startX, int startY, int goalX, int goalY) const;
 
@@ -59,6 +59,7 @@ public:
     void addBomb()  { m_iMaxBombs++; }
     void addSpeed() { m_fPixelSpeed *= 1.15f; }
     void addPower() { m_iBombRange++; }
+    void applyDifficultyTuning(int speedPercent, int bombCooldownPercent);
 
 protected:
     void moveToTile(int tx, int ty, int iCurrentTime);
@@ -66,7 +67,7 @@ protected:
     void updatePixelLerp(int iCurrentTime);
 
     // --- Tile queries ---
-    // Check if a tile is walkable for enemies (no wall/fence/bomb)
+    // Check if a tile is walkable for enemies
     bool isTileWalkableForEnemy(int tx, int ty) const;
     bool isBombExempt(int tileX, int tileY) const;
     void updateExemptBombs();
@@ -95,10 +96,10 @@ protected:
     bool shouldHoldTacticalPosition(int iCurrentTime) const;
     // Check if player is on same row/col and within range with clear path
     bool isPlayerInBombRange() const;
-    // Find adjacent fence tile that blocks the BFS path to the player
+    // Find adjacent bombable obstacle that blocks the BFS path to the player
     std::pair<int,int> findFenceBlockingPath() const;
-    // Find the next reachable tile toward a position where a fence can be bombed.
-    // Returns current tile if already adjacent to a fence, or {-1,-1} if none.
+    // Find the next reachable tile toward a position where an obstacle can be bombed.
+    // Returns current tile if already adjacent, or {-1,-1} if none.
     std::pair<int,int> findStepTowardNearestBombableFence() const;
 
     float m_fDrawX = 0.0f;

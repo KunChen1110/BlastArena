@@ -103,6 +103,11 @@ std::unique_ptr<GameState> PausedState::releaseSuspendedState()
     return std::move(m_pSuspendedState);
 }
 
+std::unique_ptr<GameState> PausedState::releaseSuspendedStateForResume()
+{
+    return releaseSuspendedState();
+}
+
 void PausedState::onEnter(Scykc5Engine* engine)
 {
     (void)engine;

@@ -39,7 +39,7 @@ void NameEntryState::drawBackground(Scykc5Engine* engine)
         display.c_str(), 0xFFFFFF, NULL);
 
     engine->drawBackgroundString(w / 2 - 130, h / 2 + 60,
-        "Press ENTER to save, BACKSPACE to delete", 0x888888, NULL);
+        "Press ENTER to save, DELETE to erase", 0x888888, NULL);
 }
 
 int NameEntryState::setupObjects(Scykc5Engine* engine)
@@ -61,7 +61,7 @@ void NameEntryState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
         return;
     }
 
-    if (iKeyCode == SDLK_BACKSPACE)
+    if (iKeyCode == SDLK_BACKSPACE || iKeyCode == SDLK_DELETE)
     {
         if (!m_sName.empty())
             m_sName.pop_back();

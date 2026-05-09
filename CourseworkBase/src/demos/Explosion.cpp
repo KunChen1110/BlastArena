@@ -2,6 +2,8 @@
 #include "Explosion.h"
 #include "Scykc5Engine.h"
 #include "Scykc5TileManager.h"
+#include "Player.h"
+#include "GameplayLogic.h"
 
 Explosion::Explosion(Scykc5Engine* pEngine, Scykc5TileManager* pTiles)
     : DisplayableObject(0,0,pEngine,0,0,true)
@@ -86,6 +88,58 @@ void Explosion::virtDraw()
             }
         }
     }
+}
+
+const AlphaImage* Explosion::imageForType(BlastTile::Type type) const
+{
+    switch (type)
+    {
+        case BlastTile::CENTER:    return &m_imgCenter;
+        case BlastTile::ARM_UP:    return &m_imgUp;
+        case BlastTile::ARM_DOWN:  return &m_imgDown;
+        case BlastTile::ARM_LEFT:  return &m_imgLeft;
+        case BlastTile::ARM_RIGHT: return &m_imgRight;
+        case BlastTile::END_UP:    return &m_imgEndUp;
+        case BlastTile::END_DOWN:  return &m_imgEndDown;
+        case BlastTile::END_LEFT:  return &m_imgEndLeft;
+        case BlastTile::END_RIGHT: return &m_imgEndRight;
+    }
+    return NULL;
+}
+
+bool Explosion::playerPixelOverlapsBlast(const Player& player, const std::vector<BlastTile>& blastTiles) const
+{
+    PixelRect playerRect = player.getBoundsRect();
+    int tw = m_pTiles->getTileWidth();
+    int th = m_pTiles->getTileHeight();
+
+    for (int i = 0; i < (int)blastTiles.size(); ++i)
+    {
+        const BlastTile& bt = blastTiles[i];
+        int sx = m_pTiles->getScreenXForTileX(bt.x);
+        int sy = m_pTiles->getScreenYForTileY(bt.y);
+        PixelRect blastRect = { (float)sx, (float)sy, (float)tw, (float)th };
+        if (!GameplayLogic::rectsOverlap(playerRect, blastRect))
+            continue;
+
+        const AlphaImage* img = imageForType(bt.type);
+        int x1 = std::max((int)playerRect.x, sx);
+        int y1 = std::max((int)playerRect.y, sy);
+        int x2 = std::min((int)(playerRect.x + playerRect.w), sx + tw);
+        int y2 = std::min((int)(playerRect.y + playerRect.h), sy + th);
+
+        for (int y = y1; y < y2; ++y)
+        {
+            for (int x = x1; x < x2; ++x)
+            {
+                bool blastVisible = !img || !img->exists()
+                    || img->hasVisiblePixelAtRenderedOffset(x - sx, y - sy, tw, th);
+                if (blastVisible && player.hasVisiblePixelAtScreen(x, y))
+                    return true;
+            }
+        }
+    }
+    return false;
 }
 
 void Explosion::virtDoUpdate(int iCurrentTime)

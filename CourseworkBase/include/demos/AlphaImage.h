@@ -5,6 +5,7 @@
 #include <string>
 
 struct SDL_Surface;
+class ImagePixelMapping;
 
 // Lightweight wrapper that loads an RGBA PNG and renders with
 // per-pixel alpha blending — something the framework's SimpleImage
@@ -28,6 +29,29 @@ public:
         int dstX, int dstY, int dstW, int dstH,
         int opacityPercentage = 100) const;
 
+    void renderWithMapping(
+        DrawingSurface* target,
+        int srcX, int srcY, int srcW, int srcH,
+        int dstX, int dstY, int dstW, int dstH,
+        ImagePixelMapping* mapping,
+        int opacityPercentage = 100) const;
+
+    void renderFiltered(
+        DrawingSurface* target,
+        int srcX, int srcY, int srcW, int srcH,
+        int dstX, int dstY, int dstW, int dstH,
+        int opacityPercentage = 100) const;
+
+    bool hasVisiblePixelAtRenderedOffset(
+        int dstOffsetX,
+        int dstOffsetY,
+        int dstW,
+        int dstH,
+        int srcX = 0,
+        int srcY = 0,
+        int srcW = -1,
+        int srcH = -1) const;
+
 private:
     struct SurfaceDeleter
     {
@@ -35,4 +59,6 @@ private:
     };
 
     std::shared_ptr<SDL_Surface> m_surface;
+
+    bool sourcePixelRGBA(int sx, int sy, unsigned char& r, unsigned char& g, unsigned char& b, unsigned char& a) const;
 };

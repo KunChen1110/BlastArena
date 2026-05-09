@@ -2,17 +2,6 @@
 
 #include <ctime>
 
-
-// Needs one of the following #includes, to include the class definition
-#include "SimpleDemo.h"
-#include "BouncingBallMain.h"
-#include "MazeDemoMain.h"
-
-#include "FlashingDemo.h"
-#include "StarfieldDemo.h"
-#include "ImageMappingDemo.h"
-#include "ZoomingDemo.h"
-#include "DraggingDemo.h"
 #include "Scykc5Engine.h"
 
 
@@ -27,19 +16,7 @@ int doProgram(int argc, char *argv[])
 { 
 	int iResult = 0;
 
-	// MyDemoA oMainDemoObject;
-	// Uncomment only ONE of the following lines - to choose which object to create - ENSURE ONLY ONE IS CREATED.
-	// SimpleDemo oMainDemoObject;
-	// BouncingBallMain oMainDemoObject;
-	// MazeDemoMain oMainDemoObject;
 	Scykc5Engine oMainDemoObject;
-
-	// Advanced demos showing one or more facilities...
-	//FlashingDemo oMainDemoObject;
-	//StarfieldDemo oMainDemoObject;
-	//ImageMappingDemo oMainDemoObject;
-	//ZoomingDemo oMainDemoObject;
-	//DraggingDemo oMainDemoObject;
 
 	char buf[1024];
 	// Screen caption can be set on following line...
