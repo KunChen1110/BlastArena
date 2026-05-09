@@ -793,7 +793,7 @@ void PlayingState::explodeAt(Scykc5Engine* engine, int tileX, int tileY, int ran
         if (!e || !e->isAlive()) continue;
         if (GameplayLogic::blastHitsRect(
                 blast,
-                e->getBoundsRect(),
+                GameplayLogic::actorFootCollisionRect(e->getBoundsRect()),
                 ROOM_LEFT,
                 ROOM_TOP,
                 Scykc5TileManager::TILE_SIZE,

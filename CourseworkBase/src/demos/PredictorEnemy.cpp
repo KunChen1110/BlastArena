@@ -61,6 +61,8 @@ void PredictorEnemy::virtDoUpdate(int iCurrentTime)
 
     if (shouldHoldTacticalPosition(iCurrentTime))
         return;
+    if (shouldWaitOutNearbyExplosion())
+        return;
 
     // Priority 3: BREAK OUT — first reach a cell where a fence can be bombed.
     std::pair<int,int> fenceStep = findStepTowardNearestBombableFence();

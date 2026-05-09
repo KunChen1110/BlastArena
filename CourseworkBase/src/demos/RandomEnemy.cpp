@@ -49,6 +49,8 @@ void RandomEnemy::virtDoUpdate(int iCurrentTime)
 
     if (shouldHoldTacticalPosition(iCurrentTime))
         return;
+    if (shouldWaitOutNearbyExplosion())
+        return;
 
     // Priority 3: BREAK OUT — random enemies can still open nearby walls,
     // but they do not use this as a full-map chase objective.

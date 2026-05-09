@@ -367,6 +367,23 @@ bool Enemy::shouldHoldTacticalPosition(int iCurrentTime) const
     return GameplayLogic::shouldHoldPosition(iCurrentTime, m_iHoldUntilTime, isInDangerZone(), m_bMoving);
 }
 
+bool Enemy::shouldWaitOutNearbyExplosion() const
+{
+    std::vector<BombInfo> bombs = fetchBombs();
+    if (bombs.empty())
+        return false;
+    if (isTileDangerous(m_tileX, m_tileY, bombs))
+        return false;
+
+    for (int i = 0; i < (int)bombs.size(); ++i)
+    {
+        int distance = std::abs(bombs[i].x - m_tileX) + std::abs(bombs[i].y - m_tileY);
+        if (bombs[i].remainingMs <= 900 && distance <= bombs[i].range + 2)
+            return true;
+    }
+    return false;
+}
+
 bool Enemy::isPlayerInBombRange() const
 {
     int px = m_pPlayer->getTileX();

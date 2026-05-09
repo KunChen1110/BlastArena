@@ -49,6 +49,8 @@ void ChaserEnemy::virtDoUpdate(int iCurrentTime)
 
     if (shouldHoldTacticalPosition(iCurrentTime))
         return;
+    if (shouldWaitOutNearbyExplosion())
+        return;
 
     // Priority 3: BREAK OUT — move to a reachable bomb spot beside a fence,
     // then bomb it. This prevents corner spawns from pacing forever.

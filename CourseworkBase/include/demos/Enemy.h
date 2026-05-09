@@ -94,6 +94,9 @@ protected:
     // After placing a bomb, allow the actor to wait safely instead of
     // immediately chasing back into its own blast route.
     bool shouldHoldTacticalPosition(int iCurrentTime) const;
+    // If an explosion is imminent nearby and this tile is already safe,
+    // avoid stepping into trouble just to keep chasing or patrolling.
+    bool shouldWaitOutNearbyExplosion() const;
     // Check if player is on same row/col and within range with clear path
     bool isPlayerInBombRange() const;
     // Find adjacent bombable obstacle that blocks the BFS path to the player
