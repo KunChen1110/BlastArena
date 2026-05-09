@@ -97,6 +97,7 @@ protected:
     // If an explosion is imminent nearby and this tile is already safe,
     // avoid stepping into trouble just to keep chasing or patrolling.
     bool shouldWaitOutNearbyExplosion() const;
+    bool shouldStayInsteadOfMovingTo(int tx, int ty) const;
     // Check if player is on same row/col and within range with clear path
     bool isPlayerInBombRange() const;
     // Find adjacent bombable obstacle that blocks the BFS path to the player

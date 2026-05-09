@@ -275,6 +275,8 @@ void Enemy::moveToTile(int tx, int ty, int iCurrentTime)
     // Pre-check: don't start a move into a blocked tile
     if (!isTileWalkableForEnemy(tx, ty))
         return;
+    if (shouldStayInsteadOfMovingTo(tx, ty))
+        return;
 
     int dx = tx - m_tileX;
     int dy = ty - m_tileY;
@@ -375,13 +377,50 @@ bool Enemy::shouldWaitOutNearbyExplosion() const
     if (isTileDangerous(m_tileX, m_tileY, bombs))
         return false;
 
+    bool imminent = false;
     for (int i = 0; i < (int)bombs.size(); ++i)
+        if (bombs[i].remainingMs <= 1100)
+            imminent = true;
+    if (!imminent)
+        return false;
+
+    float currentHeat = getHeatValue(m_tileX, m_tileY, bombs);
+    float bestMoveHeat = 999.0f;
+    const int dx[4] = {1, -1, 0, 0};
+    const int dy[4] = {0, 0, 1, -1};
+    for (int d = 0; d < 4; ++d)
     {
-        int distance = std::abs(bombs[i].x - m_tileX) + std::abs(bombs[i].y - m_tileY);
-        if (bombs[i].remainingMs <= 900 && distance <= bombs[i].range + 2)
-            return true;
+        int nx = m_tileX + dx[d];
+        int ny = m_tileY + dy[d];
+        if (!isTileWalkableForEnemy(nx, ny)) continue;
+        if (isTileDangerous(nx, ny, bombs)) continue;
+        bestMoveHeat = std::min(bestMoveHeat, getHeatValue(nx, ny, bombs));
     }
-    return false;
+
+    return currentHeat <= bestMoveHeat + 0.1f;
+}
+
+bool Enemy::shouldStayInsteadOfMovingTo(int tx, int ty) const
+{
+    if (tx == m_tileX && ty == m_tileY)
+        return false;
+
+    std::vector<BombInfo> bombs = fetchBombs();
+    if (bombs.empty())
+        return false;
+    if (isTileDangerous(m_tileX, m_tileY, bombs))
+        return false;
+
+    bool imminent = false;
+    for (int i = 0; i < (int)bombs.size(); ++i)
+        if (bombs[i].remainingMs <= 1100)
+            imminent = true;
+    if (!imminent)
+        return false;
+
+    float currentHeat = getHeatValue(m_tileX, m_tileY, bombs);
+    float targetHeat = getHeatValue(tx, ty, bombs);
+    return targetHeat >= currentHeat - 0.1f;
 }
 
 bool Enemy::isPlayerInBombRange() const
