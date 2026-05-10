@@ -7,7 +7,7 @@ class PredictorEnemy : public Enemy
 {
 public:
     PredictorEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
-                   int startTileX, int startTileY, const char* spritePath = "resources/enemy3_sheet.png");
+                   int startTileX, int startTileY, const char* spritePath = "resources/game_enemy_3_sheet.png");
     virtual ~PredictorEnemy() {}
 
     void virtDoUpdate(int iCurrentTime) override;

@@ -13,11 +13,11 @@ PowerUp::PowerUp(Scykc5Engine* engine, Scykc5TileManager* tiles, int tileX, int 
     , m_type(type)
 {
     if (type == ExtraBomb)
-        m_oImage.load("resources/powerup_bomb.png");
+        m_oImage.load("resources/game_powerup_bomb.png");
     else if (type == SpeedBoost)
-        m_oImage.load("resources/powerup_speed.png");
+        m_oImage.load("resources/game_powerup_speed.png");
     else
-        m_oImage.load("resources/powerup_power.png");
+        m_oImage.load("resources/game_powerup_power.png");
     changeTileToScreen();
     setVisible(true);
 }

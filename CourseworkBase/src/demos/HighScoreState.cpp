@@ -31,11 +31,9 @@ HighScoreState::HighScoreState()
 
 void HighScoreState::onEnter(Scykc5Engine* engine)
 {
-    m_background.load("resources/score.png");
-    if (!m_background.exists())
-        m_background.load("resources/highscore.png");
-    m_instruction.load("resources/instruction.png");
-    m_minimap.load("resources/minimap.png");
+    m_background.load("resources/score_background.png");
+    m_instruction.load("resources/score_instruction.png");
+    m_minimap.load("resources/score_minimap.png");
     m_scores = SaveManager::loadHighScores(SaveManager::HIGHSCORE_PATH);
 
     m_windowW = engine->getWindowWidth();

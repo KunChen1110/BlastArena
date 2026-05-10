@@ -7,7 +7,7 @@ class ChaserEnemy : public Enemy
 {
 public:
     ChaserEnemy(Scykc5Engine* engine, Scykc5TileManager* tiles, Player* player,
-                int startTileX, int startTileY, const char* spritePath = "resources/enemy2_sheet.png");
+                int startTileX, int startTileY, const char* spritePath = "resources/game_enemy_2_sheet.png");
     virtual ~ChaserEnemy() {}
 
     void virtDoUpdate(int iCurrentTime) override;

@@ -161,12 +161,12 @@ WinState::WinState(const WinSummary& summary)
 
 void WinState::onEnter(Scykc5Engine* engine)
 {
-    m_imgPanel.load("resources/victory.png");
+    m_imgPanel.load("resources/win_victory_panel.png");
     m_fireworkFrames.clear();
     for (int i = 1; i <= 5; ++i)
     {
         char path[64];
-        snprintf(path, sizeof(path), "resources/win_fireworks%d.png", i);
+        snprintf(path, sizeof(path), "resources/win_firework_%d.png", i);
         AlphaImage frame;
         frame.load(path);
         if (frame.exists())

@@ -4,12 +4,12 @@
 Scykc5TileManager::Scykc5TileManager()
     : TileManager(TILE_SIZE, TILE_SIZE, COLS, ROWS)
 {
-    image         = ImageManager::loadImage("resources/wall.png",        true);
+    image         = ImageManager::loadImage("resources/tile_wall.png",        true);
     m_imgGrass    = ImageManager::loadImage("resources/tile_grass.png",  true);
-    m_imgStone    = ImageManager::loadImage("resources/stone.png",       true);
-    m_imgSwitch   = ImageManager::loadImage("resources/switch_tile.png", true);
-    m_imgDoor     = ImageManager::loadImage("resources/door_tile.png",   true);
-    m_imgFenceObj.load("resources/fence_sprite.png");
+    m_imgStone    = ImageManager::loadImage("resources/tile_stone.png",       true);
+    m_imgSwitch   = ImageManager::loadImage("resources/tile_switch.png", true);
+    m_imgDoor     = ImageManager::loadImage("resources/tile_door.png",   true);
+    m_imgFenceObj.load("resources/tile_fence.png");
 }
 
 void Scykc5TileManager::virtDrawTileAt(

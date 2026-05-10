@@ -4,7 +4,7 @@
 
 void HowToPlayState::onEnter(Scykc5Engine* engine)
 {
-    m_bgImage.load("resources/howtoplay_bg.png");
+    m_bgImage.load("resources/help_background.png");
     (void)engine;
 }
 

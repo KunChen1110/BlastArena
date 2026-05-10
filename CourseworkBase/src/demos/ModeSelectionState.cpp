@@ -10,7 +10,7 @@ namespace
 
 void ModeSelectionState::onEnter(Scykc5Engine* engine)
 {
-    m_bgImage.load("resources/modeSelection.png");
+    m_bgImage.load("resources/menu_mode_selection.png");
     (void)engine;
 }
 

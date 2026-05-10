@@ -27,10 +27,10 @@ MenuState::~MenuState() {}
 void MenuState::onEnter(Scykc5Engine* engine)
 {
     m_skyLayer.load("resources/menu_background.png");
-    m_middleLayer.load("resources/menu_2.png");
-    m_topLayer.load("resources/menu_3.png");
+    m_middleLayer.load("resources/menu_midground.png");
+    m_topLayer.load("resources/menu_foreground.png");
     if (!m_skyLayer.exists())
-        m_skyLayer.load("resources/menu_bg.png");
+        m_skyLayer.load("resources/menu_background_fallback.png");
     m_iSkyOffset = 0;
     m_iLastScrollTime = engine ? engine->getModifiedTime() : 0;
 }
@@ -88,6 +88,10 @@ void MenuState::drawHUD(Scykc5Engine* engine)
 {
     drawScaledLayer(engine, m_middleLayer, engine->getForegroundSurface());
     drawScaledLayer(engine, m_topLayer, engine->getForegroundSurface());
+
+    Font* hintFont = engine->getFont("resources/Cornerstone Regular.ttf", 24);
+    engine->drawForegroundString(388, 742, "L LOAD SAVE", 0x24190f, hintFont);
+    engine->drawForegroundString(384, 738, "L LOAD SAVE", 0xfff0d0, hintFont);
 }
 void MenuState::drawUnderneath(Scykc5Engine* engine) { (void)engine; }
 
@@ -119,14 +123,12 @@ void MenuState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
         engine->transitionToPlayingFromSave();
     else if (iKeyCode == SDLK_h)
         engine->transitionToHowToPlay();
-    else if (iKeyCode == SDLK_s)
-        engine->transitionToHighScores();
 }
 
 void MenuState::onMouseDown(Scykc5Engine* engine, int btn, int x, int y)
 {
     (void)btn;
-    // Button bounds are from menu_3.png source coordinates (1536x1024).
+    // Button bounds are from menu_foreground.png source coordinates (1536x1024).
     if (inScaledRect(engine, x, y, 501, 552, 978, 656))
         engine->transitionToModeSelection();
     else if (inScaledRect(engine, x, y, 501, 673, 979, 780))

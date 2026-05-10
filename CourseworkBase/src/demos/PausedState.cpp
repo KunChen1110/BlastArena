@@ -111,7 +111,7 @@ std::unique_ptr<GameState> PausedState::releaseSuspendedStateForResume()
 void PausedState::onEnter(Scykc5Engine* engine)
 {
     (void)engine;
-    m_imgPausePanel.load("resources/pause.png");
+    m_imgPausePanel.load("resources/pause_panel.png");
 }
 
 void PausedState::onExit(Scykc5Engine* engine)

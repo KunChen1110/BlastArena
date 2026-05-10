@@ -86,6 +86,7 @@ private:
     bool m_bPendingWin  = false;
     LoseCause m_pendingLoseCause = LoseCause::Self;
     int m_iCratesDestroyed = 0;
+    int m_iSaveMessageUntil = 0;
 
     static const char* LEVEL[10];
 

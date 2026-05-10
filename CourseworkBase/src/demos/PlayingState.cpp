@@ -126,11 +126,11 @@ void PlayingState::onEnter(Scykc5Engine* engine)
     m_bHasLoadedSnapshot = false;
     m_bSwitchActivated = false;
     m_iFogRevealRadiusTiles = m_modeConfig.fogRevealRadiusTiles;
-    m_imgHudPlayer.load("resources/HUD_play1.png");
-    m_imgHudBomb.load("resources/HUD_bomb.png");
-    m_imgHudHeart.load("resources/HUD_heart.png");
-    m_imgHudTimer.load("resources/HUD_timer_alpha.png");
-    m_imgHudEnemy.load("resources/HUD_enemy.png");
+    m_imgHudPlayer.load("resources/hud_player.png");
+    m_imgHudBomb.load("resources/hud_bomb.png");
+    m_imgHudHeart.load("resources/hud_heart.png");
+    m_imgHudTimer.load("resources/hud_timer.png");
+    m_imgHudEnemy.load("resources/hud_enemy.png");
 
     if (m_bLoadFromSave)
     {
@@ -271,10 +271,10 @@ void PlayingState::drawHUD(Scykc5Engine* engine)
     snprintf(buf, sizeof(buf), "%d / %d", alive, total);
     engine->drawForegroundString(1170, 34, buf, 0xb8b8b8, hudFont);
 
-    drawFogOverlay(engine);
-
     Font* hintFont = engine->getFont("resources/Cornerstone Regular.ttf", 20);
     engine->drawForegroundString(20, 76, "S SAVE   ESC PAUSE", 0xf2dfb8, hintFont);
+    drawFogOverlay(engine);
+
     if (m_iSaveMessageUntil > engine->getModifiedTime())
     {
         Font* savedFont = engine->getFont("resources/Cornerstone Regular.ttf", 34);
@@ -370,10 +370,10 @@ EnemyArchetype PlayingState::enemyTypeFromSnapshot(int type) const
 const char* PlayingState::spritePathForSkin(EnemySkin skin) const
 {
     if (skin == EnemySkin::EnemyTwo)
-        return "resources/enemy2_sheet.png";
+        return "resources/game_enemy_2_sheet.png";
     if (skin == EnemySkin::EnemyThree)
-        return "resources/enemy3_sheet.png";
-    return "resources/enemy1_sheet.png";
+        return "resources/game_enemy_3_sheet.png";
+    return "resources/game_enemy_1_sheet.png";
 }
 
 int PlayingState::setupObjects(Scykc5Engine* engine)

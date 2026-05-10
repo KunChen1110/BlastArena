@@ -11,7 +11,7 @@ Player::Player(Scykc5Engine* pEngine, Scykc5TileManager* pTiles)
     , m_pTiles(pTiles)
     , m_spriteSheet(150)
 {
-    m_spriteSheet.load("resources/player_sheet.png");
+    m_spriteSheet.load("resources/game_player_sheet.png");
 
     m_fDrawX = (float)m_pTiles->getScreenXForTileX(m_startTileX);
     m_fDrawY = (float)m_pTiles->getScreenYForTileY(m_startTileY);

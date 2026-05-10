@@ -16,9 +16,9 @@ Bomb::Bomb(Scykc5Engine* pEngine, Scykc5TileManager* pTiles, int tileX, int tile
     , m_finished(false)
 {
     const std::string framePaths[3] = {
-        "resources/bomb1.png",
-        "resources/bomb2.png",
-        "resources/bomb3.png"
+        "resources/game_bomb_1.png",
+        "resources/game_bomb_2.png",
+        "resources/game_bomb_3.png"
     };
     m_frames.loadFrames(framePaths);
 

@@ -34,7 +34,7 @@ LoseState::LoseState(const LoseSummary& summary, std::unique_ptr<GameState> susp
 void LoseState::onEnter(Scykc5Engine* engine)
 {
     (void)engine;
-    m_imgPanel.load("resources/gameover.png");
+    m_imgPanel.load("resources/lose_gameover.png");
 }
 
 void LoseState::onExit(Scykc5Engine* engine)     { (void)engine; }
