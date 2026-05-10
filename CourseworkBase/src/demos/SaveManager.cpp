@@ -106,11 +106,11 @@ void SaveManager::addHighScore(const std::string& path,
     e.score = score;
     scores.push_back(e);
 
-    // Keep sorted descending, cap at 10 entries
+    // Keep sorted descending, cap at the nine visible scoreboard slots.
     std::sort(scores.begin(), scores.end(),
               [](const ScoreEntry& a, const ScoreEntry& b){ return a.score > b.score; });
-    if (scores.size() > 10)
-        scores.resize(10);
+    if (scores.size() > 9)
+        scores.resize(9);
 
     saveHighScores(path, scores);
 }

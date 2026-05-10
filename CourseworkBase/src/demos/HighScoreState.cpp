@@ -93,7 +93,7 @@ void HighScoreState::drawScoresOnPlaque(Scykc5Engine* engine)
     const int rowY = 356;
     const int rowStep = 34;
 
-    int count = std::min(10, (int)m_scores.size());
+    int count = std::min(9, (int)m_scores.size());
     for (int i = 0; i < count; ++i)
     {
         int y = rowY + i * rowStep;
