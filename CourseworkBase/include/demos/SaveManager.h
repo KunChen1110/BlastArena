@@ -63,6 +63,8 @@ struct GameSnapshot
     int score;
     int startTimeOffset;  // ms elapsed when saved
     bool switchActivated;
+    int gameMode;
+    int fogRevealRadiusTiles;
 };
 
 // ── SaveManager ───────────────────────────────────────────────────────────────
@@ -71,7 +73,7 @@ struct GameSnapshot
 class SaveManager
 {
 public:
-    static const int SNAPSHOT_VERSION = 6;
+    static const int SNAPSHOT_VERSION = 7;
     // ── High scores (text format) ──────────────────────────────────────────
     static bool saveHighScores(const std::string& path,
                                const std::vector<ScoreEntry>& scores);

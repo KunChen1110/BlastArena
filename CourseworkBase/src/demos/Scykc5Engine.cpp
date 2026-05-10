@@ -9,6 +9,7 @@
 #include "HowToPlayState.h"
 #include "ModeSelectionState.h"
 #include "HighScoreState.h"
+#include "SaveManager.h"
 
 Scykc5Engine::Scykc5Engine()
 {
@@ -108,7 +109,11 @@ void Scykc5Engine::transitionToPlaying(GameMode mode)
 
 void Scykc5Engine::transitionToPlayingFromSave()
 {
-    m_currentGameMode = GameMode::Hard;
+    GameSnapshot snap;
+    if (SaveManager::loadGameState(SaveManager::SAVE_PATH, snap))
+        m_currentGameMode = (GameMode)snap.gameMode;
+    else
+        m_currentGameMode = GameMode::Hard;
     setState(std::unique_ptr<GameState>(new PlayingState(true, getGameModeConfig(m_currentGameMode))));
 }
 

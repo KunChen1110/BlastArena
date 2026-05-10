@@ -137,6 +137,8 @@ void PlayingState::onEnter(Scykc5Engine* engine)
         GameSnapshot snap;
         if (SaveManager::loadGameState(SaveManager::SAVE_PATH, snap))
         {
+            m_modeConfig = getGameModeConfig((GameMode)snap.gameMode);
+            m_iFogRevealRadiusTiles = snap.fogRevealRadiusTiles;
             m_loadedSnapshot = snap;
             m_bHasLoadedSnapshot = true;
             for (int y = 0; y < ROWS; y++)
@@ -270,6 +272,15 @@ void PlayingState::drawHUD(Scykc5Engine* engine)
     engine->drawForegroundString(1170, 34, buf, 0xb8b8b8, hudFont);
 
     drawFogOverlay(engine);
+
+    Font* hintFont = engine->getFont("resources/Cornerstone Regular.ttf", 20);
+    engine->drawForegroundString(20, 76, "S SAVE   ESC PAUSE", 0xf2dfb8, hintFont);
+    if (m_iSaveMessageUntil > engine->getModifiedTime())
+    {
+        Font* savedFont = engine->getFont("resources/Cornerstone Regular.ttf", 34);
+        drawHudPanel(engine, 548, 85, 752, 135);
+        engine->drawForegroundString(585, 94, "SAVED", 0xffd36a, savedFont);
+    }
 }
 
 void PlayingState::drawUnderneath(Scykc5Engine* /*engine*/)
@@ -550,9 +561,13 @@ void PlayingState::onKeyDown(Scykc5Engine* engine, int iKeyCode)
         snap.score = engine->getScore();
         snap.startTimeOffset = engine->getModifiedTime() - m_iStartTime;
         snap.switchActivated = m_bSwitchActivated;
+        snap.gameMode = (int)m_modeConfig.mode;
+        snap.fogRevealRadiusTiles = m_iFogRevealRadiusTiles;
 
-        SaveManager::saveGameState(SaveManager::SAVE_PATH, snap);
+        if (SaveManager::saveGameState(SaveManager::SAVE_PATH, snap))
+            m_iSaveMessageUntil = engine->getModifiedTime() + 1400;
         SaveManager::saveLevel("resources/saves/level.txt", snap.tiles);
+        engine->redrawDisplay();
         return;
     }
 }
