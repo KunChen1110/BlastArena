@@ -178,8 +178,7 @@ public:
 	//
 	// Filter for points...
 	// A filter can be applied to the surface to ensure that drawing is limited to various regions, or even to stretch or translate coordinates
-	// Students who find C++ easy will find this to be powerful.
-	// Students who are struggling with this should just ignore filters - they are only useful for advanced features anyway
+	// Drawing filters are only needed for advanced rendering effects.
 	//
 
 	// Set a filter
@@ -260,7 +259,7 @@ private:
 
 public:
 	//
-	// SDL stuff - students can ignore these functions!
+	// SDL surface locking helpers.
 	//
 
 	void mySDLLockSurface()

@@ -7,11 +7,9 @@ class DrawingSurface; // Declaration that DrawingSurface is a class so we can us
 /*
 Points can be filtered before drawing - e.g. to ensure not drawing outside of the display.
 These filters could also be used to shift coordinates (e.g. for scrolling?) or to multiply/divide, e.g. for zoom in and out, without changing drawing code!
-See the file DrawingFilters.h for some examples of sub-classes which implement these features. You do NOT NEED to use these to complete the coursework, but they could simplify some otherwise-complex tasks for you.
-Students who find C++ easy will find this to be powerful.
-Students who are struggling with this should just ignore filters - they are only useful for advanced features anyway
+Drawing filters are optional helpers for advanced rendering effects.
 
-Examples of use: (See ExampleFilterPointClasses.h for example implementations)
+Examples of use:
 Limiting drawing to the visible window, or any redraw rectangle. Just return false from the filter() function if a coordinate outside of the redraw area is passed in and it won't try to colour the pixel.
 Translation of coordinates by adding 100 to x, moving the display to the side. The filter would take in a virtual position of x and increase it by 100 to get the real position. Or a real position of x and decrease it by 100 to get a virtual position.
 Zoom in/zoom out: this means multiplying of dividing the current virtual drawing position to get the real position on the screen.

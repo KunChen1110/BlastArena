@@ -1,7 +1,6 @@
 #pragma once
 
-// This class has been created to avoid you having to work out how to write SIMPLE collision detection code.
-// See the MazeDemo for an example of using this for circular collision detection
+// Basic collision detection helpers.
 // It will do Circle-Circle or Rectangle-Rectangle collision, but nothing else.
 // Note that the methods are static so you need never create an object of this class!
 

@@ -6,7 +6,7 @@
 STOP!!!!
 You don't need to understand most of what is in this file.
 Instead go and look at the ImageObject class to see how to use objects of this class.
-If you need more advanced features you can come back and look at SimpleImage.
+Most gameplay code should use SimpleImage through ImageManager.
 ************************/
 
 #include <memory>

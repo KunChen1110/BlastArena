@@ -13,7 +13,7 @@
 #if defined(_MSC_VER)
 
 // Prevent getting warnings about unused inline functions etc
-// Disable warning 26451 because it is not relevant for what we are doing and would confuse students, and 26812 because I want code to compile on compilers which do not support class enums as well.
+// Disable warning 26451 because it is not relevant here, and 26812 for compatibility with compilers that do not support class enums as well.
 #pragma warning(disable : 4514 4710 4571 4774 5045 4668 4820 4625 4626 4996 5026 5027 26451 26812)
 // Temporary disable some warnings if building for WALL to find the other ones...
 // #pragma warning( disable : 4100 4018 4365 5038 4355   )

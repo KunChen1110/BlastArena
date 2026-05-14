@@ -45,7 +45,7 @@ void TileManager::drawSomeTiles(BaseEngine* pEngine, DrawingSurface* pSurface, i
 // OVERRIDE THIS TO DRAW YOUR TILE!!!
 // Note: it can be const since the function does not alter the tile manager, even though it does alter the screen
 void TileManager::virtDrawTileAt(
-	BaseEngine* pEngine, // We don't need this but maybe a student will so it is here to use if needed
+	BaseEngine* pEngine,
 	DrawingSurface* pSurface,
 	int iMapX, int iMapY,
 	int iStartPositionScreenX, int iStartPositionScreenY) const
