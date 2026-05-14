@@ -18,8 +18,7 @@ ImageManager* ImageManager::g_pManager = nullptr;
 static CroppedImagePixelMapping nullMapping;
 
 
-// Set this to restrict drawing only to redraw window - which is faster when there are a lot of images, or for image drag
-// but bad for student CW as they then need to understand that they need to set redraw bounds before image draw
+// Set this to restrict drawing only to the redraw window, which can be faster when there are many images.
 // TODO Q: is it worth draw function having parameter to crop or not, and allow caller to decide?
 // #define RESTRICT_TO_REDRAW_WINDOW 1
 
@@ -69,8 +68,7 @@ bool SimpleImage::adjustXYWidthHeight( DrawingSurface* pTarget,
 	int iXTargetReal = pTarget->convertVirtualToRealXPosition(iXTargetVirtual);
 	int iYTargetReal = pTarget->convertVirtualToRealYPosition(iYTargetVirtual);
 
-// Set this to restrict drawing only to redraw window - which is faster when there are a lot of images, or for image drag
-// but bad for student CW as they then need to understand that they need to set redraw bounds before image draw
+// Restrict drawing to the redraw window when enabled.
 #if RESTRICT_TO_REDRAW_WINDOW
 	int minTargetX = pTarget->getRealRedrawMinX(); 
 	int maxTargetX = pTarget->getRealRedrawMaxX(); 

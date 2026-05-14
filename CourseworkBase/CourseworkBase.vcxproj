@@ -12,8 +12,8 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{63F64093-23C3-4181-8554-C22C5AE2DDAC}</ProjectGuid>
-    <RootNamespace>CourseworkBase</RootNamespace>
-    <ProjectName>CourseworkBase</ProjectName>
+    <RootNamespace>BlastArena</RootNamespace>
+    <ProjectName>BlastArena</ProjectName>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -46,7 +46,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>..\SDL\include;$(ProjectDir);$(ProjectDir)include;$(ProjectDir)include\framework;$(ProjectDir)include\demos;$(ProjectDir)include\demos\advanced;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\SDL\include;$(ProjectDir);$(ProjectDir)include;$(ProjectDir)include\framework;$(ProjectDir)include\game\core;$(ProjectDir)include\game\entities;$(ProjectDir)include\game\rendering;$(ProjectDir)include\game\states;$(ProjectDir)include\game\tiles;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <BrowseInformation>true</BrowseInformation>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
@@ -73,7 +73,7 @@ xcopy /y /d /i /e "$(ProjectDir)resources" "$(OutDir)resources\"</Command>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\SDL\include;$(ProjectDir);$(ProjectDir)include;$(ProjectDir)include\framework;$(ProjectDir)include\demos;$(ProjectDir)include\demos\advanced;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\SDL\include;$(ProjectDir);$(ProjectDir)include;$(ProjectDir)include\framework;$(ProjectDir)include\game\core;$(ProjectDir)include\game\entities;$(ProjectDir)include\game\rendering;$(ProjectDir)include\game\states;$(ProjectDir)include\game\tiles;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <PreprocessorDefinitions>_NDEBUG</PreprocessorDefinitions>
     </ClCompile>
@@ -92,16 +92,9 @@ xcopy /y /d /i /e "$(ProjectDir)resources" "$(OutDir)resources\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="include\demos\advanced\DraggingDemo.h" />
-    <ClInclude Include="include\demos\advanced\FlashingDemo.h" />
-    <ClInclude Include="include\demos\advanced\ImageMappingDemo.h" />
-    <ClInclude Include="include\demos\advanced\SimpleFlashingDragableImageObject.h" />
-    <ClInclude Include="include\demos\advanced\StarfieldDemo.h" />
     <ClInclude Include="include\framework\UtilCollisionDetection.h" />
     <ClInclude Include="include\framework\DisplayableObjectContainer.h" />
-    <ClInclude Include="include\demos\advanced\ExampleDragableObjects.h" />
     <ClInclude Include="include\framework\UtilDragAlignment.h" />
-    <ClInclude Include="include\demos\advanced\ExampleFilterPointClasses.h" />
     <ClInclude Include="include\framework\DrawingSurface.h" />
     <ClInclude Include="include\framework\FilterPoints.h" />
     <ClInclude Include="header.h" />
@@ -113,42 +106,70 @@ xcopy /y /d /i /e "$(ProjectDir)resources" "$(OutDir)resources\"</Command>
     <ClInclude Include="include\framework\SimpleImage.h" />
     <ClInclude Include="include\framework\UtilMovementPosition.h" />
     <ClInclude Include="include\framework\RawImageData.h" />
-    <ClInclude Include="include\demos\ExampleObjects.h" />
     <ClInclude Include="include\framework\UtilCachedSimpleTrig.h" />
     <ClInclude Include="include\framework\TileManager.h" />
-    <ClInclude Include="include\demos\BouncingBall.h" />
-    <ClInclude Include="include\demos\BouncingBallMain.h" />
-    <ClInclude Include="include\demos\MazeDemoMain.h" />
-    <ClInclude Include="include\demos\MazeDemoObject.h" />
-    <ClInclude Include="include\demos\MazeDemoTileManager.h" />
-    <ClInclude Include="include\demos\SimpleDemo.h" />
-    <ClInclude Include="include\demos\advanced\ZoomingDemo.h" />
+    <ClInclude Include="include\game\rendering\AlphaImage.h" />
+    <ClInclude Include="include\game\rendering\AnimationStrip.h" />
+    <ClInclude Include="include\game\entities\Bomb.h" />
+    <ClInclude Include="include\game\entities\ChaserEnemy.h" />
+    <ClInclude Include="include\game\entities\Enemy.h" />
+    <ClInclude Include="include\game\entities\Explosion.h" />
+    <ClInclude Include="include\game\core\GameMode.h" />
+    <ClInclude Include="include\game\core\GameOutcome.h" />
+    <ClInclude Include="include\game\core\GameState.h" />
+    <ClInclude Include="include\game\core\GameplayLogic.h" />
+    <ClInclude Include="include\game\rendering\GlowMapping.h" />
+    <ClInclude Include="include\game\states\HighScoreLayout.h" />
+    <ClInclude Include="include\game\states\HighScoreState.h" />
+    <ClInclude Include="include\game\states\HowToPlayState.h" />
+    <ClInclude Include="include\game\states\LoseState.h" />
+    <ClInclude Include="include\game\states\MenuState.h" />
+    <ClInclude Include="include\game\states\ModeSelectionState.h" />
+    <ClInclude Include="include\game\states\NameEntryState.h" />
+    <ClInclude Include="include\game\states\PausedState.h" />
+    <ClInclude Include="include\game\entities\Player.h" />
+    <ClInclude Include="include\game\states\PlayingState.h" />
+    <ClInclude Include="include\game\entities\PowerUp.h" />
+    <ClInclude Include="include\game\entities\PredictorEnemy.h" />
+    <ClInclude Include="include\game\entities\RandomEnemy.h" />
+    <ClInclude Include="include\game\rendering\RedTintMapping.h" />
+    <ClInclude Include="include\game\core\SaveManager.h" />
+    <ClInclude Include="include\game\rendering\ScoreZoomFilter.h" />
+    <ClInclude Include="include\game\core\Scykc5Engine.h" />
+    <ClInclude Include="include\game\tiles\Scykc5TileManager.h" />
+    <ClInclude Include="include\game\rendering\SpriteSheet.h" />
+    <ClInclude Include="include\game\states\WinState.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\demos\advanced\DraggingDemo.cpp" />
     <ClCompile Include="src\framework\DrawingSurface.cpp" />
-    <ClCompile Include="src\demos\advanced\FlashingDemo.cpp" />
-    <ClCompile Include="src\demos\advanced\ImageMappingDemo.cpp" />
     <ClCompile Include="mainfunction.cpp" />
     <ClCompile Include="src\framework\BaseEngine.cpp" />
     <ClCompile Include="src\framework\DisplayableObject.cpp" />
     <ClCompile Include="src\framework\FontManager.cpp" />
     <ClCompile Include="src\framework\SimpleImage.cpp" />
-    <ClCompile Include="src\demos\SimpleDemo.cpp" />
-    <ClCompile Include="src\demos\advanced\StarfieldDemo.cpp" />
     <ClCompile Include="src\framework\TileManager.cpp" />
-    <ClCompile Include="src\demos\BouncingBall.cpp" />
-    <ClCompile Include="src\demos\BouncingBallMain.cpp" />
-    <ClCompile Include="src\demos\MazeDemoMain.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\demos\MazeDemoObject.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\demos\MazeDemoTileManager.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\demos\advanced\ZoomingDemo.cpp" />
+    <ClCompile Include="src\game\rendering\AlphaImage.cpp" />
+    <ClCompile Include="src\game\entities\Bomb.cpp" />
+    <ClCompile Include="src\game\entities\ChaserEnemy.cpp" />
+    <ClCompile Include="src\game\entities\Enemy.cpp" />
+    <ClCompile Include="src\game\entities\Explosion.cpp" />
+    <ClCompile Include="src\game\core\GameplayLogic.cpp" />
+    <ClCompile Include="src\game\states\HighScoreState.cpp" />
+    <ClCompile Include="src\game\states\HowToPlayState.cpp" />
+    <ClCompile Include="src\game\states\LoseState.cpp" />
+    <ClCompile Include="src\game\states\MenuState.cpp" />
+    <ClCompile Include="src\game\states\ModeSelectionState.cpp" />
+    <ClCompile Include="src\game\states\NameEntryState.cpp" />
+    <ClCompile Include="src\game\states\PausedState.cpp" />
+    <ClCompile Include="src\game\entities\Player.cpp" />
+    <ClCompile Include="src\game\states\PlayingState.cpp" />
+    <ClCompile Include="src\game\entities\PowerUp.cpp" />
+    <ClCompile Include="src\game\entities\PredictorEnemy.cpp" />
+    <ClCompile Include="src\game\entities\RandomEnemy.cpp" />
+    <ClCompile Include="src\game\core\SaveManager.cpp" />
+    <ClCompile Include="src\game\core\Scykc5Engine.cpp" />
+    <ClCompile Include="src\game\tiles\Scykc5TileManager.cpp" />
+    <ClCompile Include="src\game\states\WinState.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(CourseworkBase)
+project(BlastArena)
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,8 +19,11 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/CourseworkBase
     ${PROJECT_SOURCE_DIR}/CourseworkBase/include
     ${PROJECT_SOURCE_DIR}/CourseworkBase/include/framework
-    ${PROJECT_SOURCE_DIR}/CourseworkBase/include/demos
-    ${PROJECT_SOURCE_DIR}/CourseworkBase/include/demos/advanced
+    ${PROJECT_SOURCE_DIR}/CourseworkBase/include/game/core
+    ${PROJECT_SOURCE_DIR}/CourseworkBase/include/game/entities
+    ${PROJECT_SOURCE_DIR}/CourseworkBase/include/game/rendering
+    ${PROJECT_SOURCE_DIR}/CourseworkBase/include/game/states
+    ${PROJECT_SOURCE_DIR}/CourseworkBase/include/game/tiles
 )
 
 set(SOURCE_FILES
@@ -35,29 +38,37 @@ set(SOURCE_FILES
     CourseworkBase/src/framework/SimpleImage.cpp
     CourseworkBase/src/framework/TileManager.cpp
 
-    # Game source files
-    CourseworkBase/src/demos/Scykc5Engine.cpp
-    CourseworkBase/src/demos/Scykc5TileManager.cpp
-    CourseworkBase/src/demos/GameplayLogic.cpp
-    CourseworkBase/src/demos/AlphaImage.cpp
-    CourseworkBase/src/demos/Player.cpp
-    CourseworkBase/src/demos/Bomb.cpp
-    CourseworkBase/src/demos/Explosion.cpp
-    CourseworkBase/src/demos/PlayingState.cpp
-    CourseworkBase/src/demos/Enemy.cpp
-    CourseworkBase/src/demos/RandomEnemy.cpp
-    CourseworkBase/src/demos/ChaserEnemy.cpp
-    CourseworkBase/src/demos/PredictorEnemy.cpp
-    CourseworkBase/src/demos/MenuState.cpp
-    CourseworkBase/src/demos/ModeSelectionState.cpp
-    CourseworkBase/src/demos/HighScoreState.cpp
-    CourseworkBase/src/demos/WinState.cpp
-    CourseworkBase/src/demos/LoseState.cpp
-    CourseworkBase/src/demos/PausedState.cpp
-    CourseworkBase/src/demos/PowerUp.cpp
-    CourseworkBase/src/demos/SaveManager.cpp
-    CourseworkBase/src/demos/NameEntryState.cpp
-    CourseworkBase/src/demos/HowToPlayState.cpp
+    # Game core
+    CourseworkBase/src/game/core/GameplayLogic.cpp
+    CourseworkBase/src/game/core/SaveManager.cpp
+    CourseworkBase/src/game/core/Scykc5Engine.cpp
+
+    # Game entities
+    CourseworkBase/src/game/entities/Bomb.cpp
+    CourseworkBase/src/game/entities/ChaserEnemy.cpp
+    CourseworkBase/src/game/entities/Enemy.cpp
+    CourseworkBase/src/game/entities/Explosion.cpp
+    CourseworkBase/src/game/entities/Player.cpp
+    CourseworkBase/src/game/entities/PowerUp.cpp
+    CourseworkBase/src/game/entities/PredictorEnemy.cpp
+    CourseworkBase/src/game/entities/RandomEnemy.cpp
+
+    # Game rendering helpers
+    CourseworkBase/src/game/rendering/AlphaImage.cpp
+
+    # Game states
+    CourseworkBase/src/game/states/HighScoreState.cpp
+    CourseworkBase/src/game/states/HowToPlayState.cpp
+    CourseworkBase/src/game/states/LoseState.cpp
+    CourseworkBase/src/game/states/MenuState.cpp
+    CourseworkBase/src/game/states/ModeSelectionState.cpp
+    CourseworkBase/src/game/states/NameEntryState.cpp
+    CourseworkBase/src/game/states/PausedState.cpp
+    CourseworkBase/src/game/states/PlayingState.cpp
+    CourseworkBase/src/game/states/WinState.cpp
+
+    # Game tiles
+    CourseworkBase/src/game/tiles/Scykc5TileManager.cpp
 )
 
 # Optional: Enable address sanitizer for debugging (comment out if not needed)
@@ -65,10 +76,10 @@ set(SOURCE_FILES
 # add_compile_options(-g -fsanitize=address)
 # add_link_options(-fsanitize=address)
 
-add_executable(SDL2_App ${SOURCE_FILES})
-target_link_libraries(SDL2_App ${SDL2_LIBRARY} ${SDL2_TTF_LIBRARY} ${SDL2_IMAGE_LIBRARY})
+add_executable(BlastArena ${SOURCE_FILES})
+target_link_libraries(BlastArena ${SDL2_LIBRARY} ${SDL2_TTF_LIBRARY} ${SDL2_IMAGE_LIBRARY})
 
-add_custom_command(TARGET SDL2_App PRE_BUILD
+add_custom_command(TARGET BlastArena PRE_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     ${PROJECT_SOURCE_DIR}/CourseworkBase/resources ${CMAKE_CURRENT_BINARY_DIR}/resources
     COMMENT "Copying resources to build directory..."

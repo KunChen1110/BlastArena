@@ -1,8 +1,6 @@
 # Build folders
 build/
 CMakeFiles/
-cmake/
-SDL/
 Linux_Simplistic_Makefile/
 Mac_simplistic_makefile/
 
@@ -26,6 +24,12 @@ compile_commands.json
 
 # IDE
 .vscode/
+*.user
+.claude/
 
 # Logs
 *.log
+
+# Runtime data
+saves/
+CourseworkBase/resources/saves/

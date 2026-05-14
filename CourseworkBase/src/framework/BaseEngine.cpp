@@ -16,8 +16,7 @@
 /*
 This is a GLOBAL C-style function which 
 Note that the extern "C" tells compiler to generate C-style names and code, because we are going to pass the function pointer to a function which expects a C-style function (so we need to give it one).
-You can safely ignore this function for the exam and coursework. It's really an example of using extern "C" for those of you who care.
-I use this so that I can see that the program ended normally rather than abnormally but it doesn't really matter.
+This is mostly useful when checking that the program ended normally rather than abnormally.
 */
 extern "C" void mydebug()
 {
@@ -85,7 +84,7 @@ BaseEngine::~BaseEngine(void)
 
 
 /*
-This function calls SDL functions, and the aim of this coursework is to hide their complexity from you so you probably just want to call this and not worry about what it does.
+This function wraps the SDL window setup used by the game.
 Note that it uses the members m_iWindowWidth, m_iWindowHeight to determine window size.
 Hint: don't bother to override this unless you want to do something unusual
 Note: don't try to put the window memory on the graphics card (although that would be faster), because a load of functions assume it is in main memory and can be altered using a pointer.
@@ -99,7 +98,7 @@ void BaseEngine::virtCreateWindows(const char* szCaption)
 		10, 40, /* If you hardcode these, allow room for the window border and title bar */
 				//SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, // Use this to let it position the window for you.
 		m_iWindowWidth, m_iWindowHeight,
-		0/*SDL_WINDOW_FULLSCREEN | SDL_WINDOW_OPENGL*/); // Admittedly making it full screen is something some people may want to do, but not for this coursework please.
+		0/*SDL_WINDOW_FULLSCREEN | SDL_WINDOW_OPENGL*/);
 	m_pSDL2Renderer = SDL_CreateRenderer(m_pSDL2Window, -1, 0);
 	// Don't change the format of the pixels - ARGB (8bits each) is assumed in many functions to manually alter the pixels, to demonstrate C++.
 	m_pSDL2Texture = SDL_CreateTexture(m_pSDL2Renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, m_iWindowWidth, m_iWindowHeight);
@@ -379,7 +378,7 @@ This does the following:
 
 2) Calls virtCheckForUpdateTime(), which subclasses can change. If it returns true then it asks all objects to update
 	By default virtCheckForUpdateTime() just checks whether it is time to do an update yet.
-	For the coursework you will NOT want blocking mode, because you need to have moving/changing objects.
+	Blocking mode is not used for BlastArena because gameplay needs moving objects and AI updates.
 	The card game and jigsaw program use this to stop the program consuming CPU time while waiting for user input.
 	To enter blocking mode just set m_bBlockWaitingForEvents to true in a sub-class.
 3) Calls virtRenderScreen() to draw the screen

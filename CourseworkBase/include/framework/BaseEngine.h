@@ -190,7 +190,7 @@ public:
 	virtual void virtDrawStringsOnTop();
 
 
-	// Called at the start of MainLoop since one student thought this would be useful.
+	// Called at the start of each main loop iteration.
 	virtual void virtMainLoopStartIteration() {}
 
 	// Called in main loop before checking if it is time to run - before update and render
@@ -898,7 +898,7 @@ public:
 	/*
 	In your subclass implementation of this you need to create any movable objects that you wish to use.
 	Sub-classes need to implement this function if they have objects moving.
-	See the examples in the demos
+	Game engines can override this to create movable objects.
 	*/
 	virtual int virtInitialiseObjects();
 

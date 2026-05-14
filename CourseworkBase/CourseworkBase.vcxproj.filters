@@ -1,186 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions>
-    </Filter>
-    <Filter Include="Header Files\framework">
-      <UniqueIdentifier>{a1b2c3d4-e5f6-4a5b-8c9d-1e2f3a4b5c6d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Header Files\demos">
-      <UniqueIdentifier>{b2c3d4e5-f6a7-4b5c-9d8e-2f3a4b5c6d7e}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Header Files\demos\advanced">
-      <UniqueIdentifier>{c3d4e5f6-a7b8-4c5d-8e9f-3a4b5c6d7e8f}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="Source Files\framework">
-      <UniqueIdentifier>{d4e5f6a7-b8c9-4d5e-9f0a-4b5c6d7e8f9a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\demos">
-      <UniqueIdentifier>{e5f6a7b8-c9d0-4e5f-0a1b-5c6d7e8f9a0b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\demos\advanced">
-      <UniqueIdentifier>{f6a7b8c9-d0e1-4f5a-1b2c-6d7e8f9a0b1c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav</Extensions>
-    </Filter>
+    <Filter Include="Header Files"><UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier><Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions></Filter>
+    <Filter Include="Header Files\framework"><UniqueIdentifier>{a1b2c3d4-e5f6-4a5b-8c9d-1e2f3a4b5c6d}</UniqueIdentifier></Filter>
+    <Filter Include="Header Files\game"><UniqueIdentifier>{b2c3d4e5-f6a7-4b5c-9d8e-2f3a4b5c6d7e}</UniqueIdentifier></Filter>
+    <Filter Include="Header Files\game\core"><UniqueIdentifier>{11111111-2222-4333-8444-555555555501}</UniqueIdentifier></Filter>
+    <Filter Include="Header Files\game\entities"><UniqueIdentifier>{11111111-2222-4333-8444-555555555502}</UniqueIdentifier></Filter>
+    <Filter Include="Header Files\game\rendering"><UniqueIdentifier>{11111111-2222-4333-8444-555555555503}</UniqueIdentifier></Filter>
+    <Filter Include="Header Files\game\states"><UniqueIdentifier>{11111111-2222-4333-8444-555555555504}</UniqueIdentifier></Filter>
+    <Filter Include="Header Files\game\tiles"><UniqueIdentifier>{11111111-2222-4333-8444-555555555505}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files"><UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier><Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions></Filter>
+    <Filter Include="Source Files\framework"><UniqueIdentifier>{d4e5f6a7-b8c9-4d5e-9f0a-4b5c6d7e8f9a}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\game"><UniqueIdentifier>{e5f6a7b8-c9d0-4e5f-0a1b-5c6d7e8f9a0b}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\game\core"><UniqueIdentifier>{22222222-3333-4444-8555-666666666601}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\game\entities"><UniqueIdentifier>{22222222-3333-4444-8555-666666666602}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\game\rendering"><UniqueIdentifier>{22222222-3333-4444-8555-666666666603}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\game\states"><UniqueIdentifier>{22222222-3333-4444-8555-666666666604}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\game\tiles"><UniqueIdentifier>{22222222-3333-4444-8555-666666666605}</UniqueIdentifier></Filter>
+    <Filter Include="Resource Files"><UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier><Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;ttf</Extensions></Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="header.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\BaseEngine.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\DisplayableObject.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\DisplayableObjectContainer.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\DrawingSurface.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\FilterPoints.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\FontManager.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\ImageManager.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\ImagePixelMapping.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\RawImageData.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\SimpleImage.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\TileManager.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\UtilCachedSimpleTrig.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\UtilCollisionDetection.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\UtilDragAlignment.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\framework\UtilMovementPosition.h">
-      <Filter>Header Files\framework</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\BouncingBall.h">
-      <Filter>Header Files\demos</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\BouncingBallMain.h">
-      <Filter>Header Files\demos</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\ExampleObjects.h">
-      <Filter>Header Files\demos</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\MazeDemoMain.h">
-      <Filter>Header Files\demos</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\MazeDemoObject.h">
-      <Filter>Header Files\demos</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\MazeDemoTileManager.h">
-      <Filter>Header Files\demos</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\SimpleDemo.h">
-      <Filter>Header Files\demos</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\advanced\DraggingDemo.h">
-      <Filter>Header Files\demos\advanced</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\advanced\ExampleDragableObjects.h">
-      <Filter>Header Files\demos\advanced</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\advanced\ExampleFilterPointClasses.h">
-      <Filter>Header Files\demos\advanced</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\advanced\FlashingDemo.h">
-      <Filter>Header Files\demos\advanced</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\advanced\ImageMappingDemo.h">
-      <Filter>Header Files\demos\advanced</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\advanced\SimpleFlashingDragableImageObject.h">
-      <Filter>Header Files\demos\advanced</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\advanced\StarfieldDemo.h">
-      <Filter>Header Files\demos\advanced</Filter>
-    </ClInclude>
-    <ClInclude Include="include\demos\advanced\ZoomingDemo.h">
-      <Filter>Header Files\demos\advanced</Filter>
-    </ClInclude>
+    <ClInclude Include="header.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\framework\BaseEngine.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\DisplayableObject.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\DisplayableObjectContainer.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\DrawingSurface.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\FilterPoints.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\FontManager.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\ImageManager.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\ImagePixelMapping.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\RawImageData.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\SimpleImage.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\TileManager.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\UtilCachedSimpleTrig.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\UtilCollisionDetection.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\UtilDragAlignment.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\framework\UtilMovementPosition.h"><Filter>Header Files\framework</Filter></ClInclude>
+    <ClInclude Include="include\game\rendering\AlphaImage.h"><Filter>Header Files\game\rendering</Filter></ClInclude>
+    <ClInclude Include="include\game\rendering\AnimationStrip.h"><Filter>Header Files\game\rendering</Filter></ClInclude>
+    <ClInclude Include="include\game\entities\Bomb.h"><Filter>Header Files\game\entities</Filter></ClInclude>
+    <ClInclude Include="include\game\entities\ChaserEnemy.h"><Filter>Header Files\game\entities</Filter></ClInclude>
+    <ClInclude Include="include\game\entities\Enemy.h"><Filter>Header Files\game\entities</Filter></ClInclude>
+    <ClInclude Include="include\game\entities\Explosion.h"><Filter>Header Files\game\entities</Filter></ClInclude>
+    <ClInclude Include="include\game\core\GameMode.h"><Filter>Header Files\game\core</Filter></ClInclude>
+    <ClInclude Include="include\game\core\GameOutcome.h"><Filter>Header Files\game\core</Filter></ClInclude>
+    <ClInclude Include="include\game\core\GameplayLogic.h"><Filter>Header Files\game\core</Filter></ClInclude>
+    <ClInclude Include="include\game\core\GameState.h"><Filter>Header Files\game\core</Filter></ClInclude>
+    <ClInclude Include="include\game\rendering\GlowMapping.h"><Filter>Header Files\game\rendering</Filter></ClInclude>
+    <ClInclude Include="include\game\states\HighScoreLayout.h"><Filter>Header Files\game\states</Filter></ClInclude>
+    <ClInclude Include="include\game\states\HighScoreState.h"><Filter>Header Files\game\states</Filter></ClInclude>
+    <ClInclude Include="include\game\states\HowToPlayState.h"><Filter>Header Files\game\states</Filter></ClInclude>
+    <ClInclude Include="include\game\states\LoseState.h"><Filter>Header Files\game\states</Filter></ClInclude>
+    <ClInclude Include="include\game\states\MenuState.h"><Filter>Header Files\game\states</Filter></ClInclude>
+    <ClInclude Include="include\game\states\ModeSelectionState.h"><Filter>Header Files\game\states</Filter></ClInclude>
+    <ClInclude Include="include\game\states\NameEntryState.h"><Filter>Header Files\game\states</Filter></ClInclude>
+    <ClInclude Include="include\game\states\PausedState.h"><Filter>Header Files\game\states</Filter></ClInclude>
+    <ClInclude Include="include\game\entities\Player.h"><Filter>Header Files\game\entities</Filter></ClInclude>
+    <ClInclude Include="include\game\states\PlayingState.h"><Filter>Header Files\game\states</Filter></ClInclude>
+    <ClInclude Include="include\game\entities\PowerUp.h"><Filter>Header Files\game\entities</Filter></ClInclude>
+    <ClInclude Include="include\game\entities\PredictorEnemy.h"><Filter>Header Files\game\entities</Filter></ClInclude>
+    <ClInclude Include="include\game\entities\RandomEnemy.h"><Filter>Header Files\game\entities</Filter></ClInclude>
+    <ClInclude Include="include\game\rendering\RedTintMapping.h"><Filter>Header Files\game\rendering</Filter></ClInclude>
+    <ClInclude Include="include\game\core\SaveManager.h"><Filter>Header Files\game\core</Filter></ClInclude>
+    <ClInclude Include="include\game\rendering\ScoreZoomFilter.h"><Filter>Header Files\game\rendering</Filter></ClInclude>
+    <ClInclude Include="include\game\core\Scykc5Engine.h"><Filter>Header Files\game\core</Filter></ClInclude>
+    <ClInclude Include="include\game\tiles\Scykc5TileManager.h"><Filter>Header Files\game\tiles</Filter></ClInclude>
+    <ClInclude Include="include\game\rendering\SpriteSheet.h"><Filter>Header Files\game\rendering</Filter></ClInclude>
+    <ClInclude Include="include\game\states\WinState.h"><Filter>Header Files\game\states</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="mainfunction.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\framework\BaseEngine.cpp">
-      <Filter>Source Files\framework</Filter>
-    </ClCompile>
-    <ClCompile Include="src\framework\DisplayableObject.cpp">
-      <Filter>Source Files\framework</Filter>
-    </ClCompile>
-    <ClCompile Include="src\framework\DrawingSurface.cpp">
-      <Filter>Source Files\framework</Filter>
-    </ClCompile>
-    <ClCompile Include="src\framework\FontManager.cpp">
-      <Filter>Source Files\framework</Filter>
-    </ClCompile>
-    <ClCompile Include="src\framework\SimpleImage.cpp">
-      <Filter>Source Files\framework</Filter>
-    </ClCompile>
-    <ClCompile Include="src\framework\TileManager.cpp">
-      <Filter>Source Files\framework</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\BouncingBall.cpp">
-      <Filter>Source Files\demos</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\BouncingBallMain.cpp">
-      <Filter>Source Files\demos</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\MazeDemoMain.cpp">
-      <Filter>Source Files\demos</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\MazeDemoObject.cpp">
-      <Filter>Source Files\demos</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\MazeDemoTileManager.cpp">
-      <Filter>Source Files\demos</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\SimpleDemo.cpp">
-      <Filter>Source Files\demos</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\advanced\DraggingDemo.cpp">
-      <Filter>Source Files\demos\advanced</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\advanced\FlashingDemo.cpp">
-      <Filter>Source Files\demos\advanced</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\advanced\ImageMappingDemo.cpp">
-      <Filter>Source Files\demos\advanced</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\advanced\StarfieldDemo.cpp">
-      <Filter>Source Files\demos\advanced</Filter>
-    </ClCompile>
-    <ClCompile Include="src\demos\advanced\ZoomingDemo.cpp">
-      <Filter>Source Files\demos\advanced</Filter>
-    </ClCompile>
+    <ClCompile Include="mainfunction.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\framework\BaseEngine.cpp"><Filter>Source Files\framework</Filter></ClCompile>
+    <ClCompile Include="src\framework\DisplayableObject.cpp"><Filter>Source Files\framework</Filter></ClCompile>
+    <ClCompile Include="src\framework\DrawingSurface.cpp"><Filter>Source Files\framework</Filter></ClCompile>
+    <ClCompile Include="src\framework\FontManager.cpp"><Filter>Source Files\framework</Filter></ClCompile>
+    <ClCompile Include="src\framework\SimpleImage.cpp"><Filter>Source Files\framework</Filter></ClCompile>
+    <ClCompile Include="src\framework\TileManager.cpp"><Filter>Source Files\framework</Filter></ClCompile>
+    <ClCompile Include="src\game\rendering\AlphaImage.cpp"><Filter>Source Files\game\rendering</Filter></ClCompile>
+    <ClCompile Include="src\game\entities\Bomb.cpp"><Filter>Source Files\game\entities</Filter></ClCompile>
+    <ClCompile Include="src\game\entities\ChaserEnemy.cpp"><Filter>Source Files\game\entities</Filter></ClCompile>
+    <ClCompile Include="src\game\entities\Enemy.cpp"><Filter>Source Files\game\entities</Filter></ClCompile>
+    <ClCompile Include="src\game\entities\Explosion.cpp"><Filter>Source Files\game\entities</Filter></ClCompile>
+    <ClCompile Include="src\game\core\GameplayLogic.cpp"><Filter>Source Files\game\core</Filter></ClCompile>
+    <ClCompile Include="src\game\states\HighScoreState.cpp"><Filter>Source Files\game\states</Filter></ClCompile>
+    <ClCompile Include="src\game\states\HowToPlayState.cpp"><Filter>Source Files\game\states</Filter></ClCompile>
+    <ClCompile Include="src\game\states\LoseState.cpp"><Filter>Source Files\game\states</Filter></ClCompile>
+    <ClCompile Include="src\game\states\MenuState.cpp"><Filter>Source Files\game\states</Filter></ClCompile>
+    <ClCompile Include="src\game\states\ModeSelectionState.cpp"><Filter>Source Files\game\states</Filter></ClCompile>
+    <ClCompile Include="src\game\states\NameEntryState.cpp"><Filter>Source Files\game\states</Filter></ClCompile>
+    <ClCompile Include="src\game\states\PausedState.cpp"><Filter>Source Files\game\states</Filter></ClCompile>
+    <ClCompile Include="src\game\entities\Player.cpp"><Filter>Source Files\game\entities</Filter></ClCompile>
+    <ClCompile Include="src\game\states\PlayingState.cpp"><Filter>Source Files\game\states</Filter></ClCompile>
+    <ClCompile Include="src\game\entities\PowerUp.cpp"><Filter>Source Files\game\entities</Filter></ClCompile>
+    <ClCompile Include="src\game\entities\PredictorEnemy.cpp"><Filter>Source Files\game\entities</Filter></ClCompile>
+    <ClCompile Include="src\game\entities\RandomEnemy.cpp"><Filter>Source Files\game\entities</Filter></ClCompile>
+    <ClCompile Include="src\game\core\SaveManager.cpp"><Filter>Source Files\game\core</Filter></ClCompile>
+    <ClCompile Include="src\game\core\Scykc5Engine.cpp"><Filter>Source Files\game\core</Filter></ClCompile>
+    <ClCompile Include="src\game\tiles\Scykc5TileManager.cpp"><Filter>Source Files\game\tiles</Filter></ClCompile>
+    <ClCompile Include="src\game\states\WinState.cpp"><Filter>Source Files\game\states</Filter></ClCompile>
   </ItemGroup>
 </Project>

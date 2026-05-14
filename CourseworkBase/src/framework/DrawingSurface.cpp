@@ -629,7 +629,7 @@ void DrawingSurface::drawPolygon(
 	}
 }
 
-/* Added in 2014 since it was used in the GroundMovement playback program so may be useful elsewhere too, but students can ignore this */
+/* Draw an arrow shortened at both ends. */
 void DrawingSurface::drawShortenedArrow(int iX1, int iY1, int iX2, int iY2,
 	int iShortenedStart, int iShortenedEnd,
 	unsigned int uiColour, int iThickness,
@@ -680,7 +680,7 @@ void DrawingSurface::drawShortenedArrow(int iX1, int iY1, int iX2, int iY2,
 		uiColour);
 }
 
-/* Added in 2014 since it was used in the GroundMovement playback program so may be useful elsewhere too, but students can ignore this */
+/* Draw a line shortened at both ends. */
 void DrawingSurface::drawShortenedLine(int iX1, int iY1, int iX2, int iY2, int iShortenedStart, int iShortenedEnd, unsigned int uiColour, int iThickness)
 {
 	if (checkBoundsForDrawings)

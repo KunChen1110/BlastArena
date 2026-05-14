@@ -10,7 +10,7 @@
 STOP!!!!
 You don't need to understand most of what is in this file.
 Instead go and look at the ImageObject class to see how to use it.
-If you need more advanced features you can then look at SimpleImage.
+For higher-level image operations, use SimpleImage.
 If you still need more information then you can look here.
 ************************/
 

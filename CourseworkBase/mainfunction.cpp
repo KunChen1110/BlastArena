@@ -16,15 +16,14 @@ int doProgram(int argc, char *argv[])
 { 
 	int iResult = 0;
 
-	Scykc5Engine oMainDemoObject;
+	Scykc5Engine oGame;
 
 	char buf[1024];
-	// Screen caption can be set on following line...
-	snprintf(buf, sizeof(buf), "C++ Coursework Framework Program : Size %d x %d", BaseScreenWidth, BaseScreenHeight);
-	iResult = oMainDemoObject.initialise(buf, BaseScreenWidth, BaseScreenHeight, "resources/Cornerstone Regular.ttf", 24);
+	snprintf(buf, sizeof(buf), "BlastArena : Size %d x %d", BaseScreenWidth, BaseScreenHeight);
+	iResult = oGame.initialise(buf, BaseScreenWidth, BaseScreenHeight, "resources/Cornerstone Regular.ttf", 24);
 
-	iResult = oMainDemoObject.mainLoop();
-	oMainDemoObject.deinitialise();
+	iResult = oGame.mainLoop();
+	oGame.deinitialise();
 	return iResult;
 } // Main object (created on the stack) gets destroyed at this point, so it will free its memory
 
