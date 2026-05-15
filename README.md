@@ -4,6 +4,8 @@
 
 ### Bomberman-inspired arcade game built in C++ with SDL2
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 
 <p>
   <img src="https://img.shields.io/badge/C++-11-00599C?style=flat-square&logo=cplusplus&logoColor=white" alt="C++ 11">
